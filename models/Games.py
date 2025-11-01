@@ -6,3 +6,5 @@ class Games:
         self.title = title
         self.genre = genre
         self.release_year = release_year
+
+#This is where we will define our Games model and its interactions with the database.
