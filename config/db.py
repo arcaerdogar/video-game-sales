@@ -39,5 +39,28 @@ def init_db():
             ON DELETE SET NULL
     );
     """)
+    cur.execute("""
+    CREATE TABLE IF NOT EXISTS manufacturers (
+        manufacturer_id SERIAL PRIMARY KEY,
+        headquarters_region_id INTEGER,
+        manufacturer_name VARCHAR(150) UNIQUE NOT NULL,
+        founded_year INTEGER,
+        num_employees INTEGER,
+        FOREIGN KEY (headquarters_region_id)
+            REFERENCES regions(region_id) ON DELETE SET NULL
+    );
+    """)
+    cur.execute("""
+    CREATE TABLE IF NOT EXISTS platforms (
+        platform_id SERIAL PRIMARY KEY,
+        manufacturer_id INTEGER,
+        platform_name VARCHAR(120) UNIQUE NOT NULL,
+        release_year INTEGER,
+        generation INTEGER,
+        FOREIGN KEY (manufacturer_id)
+            REFERENCES manufacturers(manufacturer_id) ON DELETE SET NULL
+    );
+    """)
+
     db.commit()
     cur.close()
