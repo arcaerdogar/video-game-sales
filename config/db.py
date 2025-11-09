@@ -58,7 +58,7 @@ def init_db():
         currency VARCHAR(50) NOT NULL
     );
     """)
-
+    cur.execute("""
     CREATE TABLE IF NOT EXISTS sales (
         sales_id SERIAL PRIMARY KEY,
         game_id INTEGER NOT NULL,
@@ -69,7 +69,9 @@ def init_db():
         global_sales DECIMAL(6,2),
         FOREIGN KEY (game_id) REFERENCES games(game_id)
             ON DELETE CASCADE
-
+   );
+    """)
+    cur.execute("""
     CREATE TABLE IF NOT EXISTS manufacturers (
         manufacturer_id SERIAL PRIMARY KEY,
         headquarters_region_id INTEGER,
