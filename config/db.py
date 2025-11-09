@@ -40,7 +40,7 @@ def init_db():
     );
     """)
     cur.execute("""
-<<<<<<< HEAD
+
     CREATE TABLE IF NOT EXISTS sales (
         sales_id SERIAL PRIMARY KEY,
         game_id INTEGER NOT NULL,
