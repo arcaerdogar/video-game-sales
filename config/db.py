@@ -39,5 +39,19 @@ def init_db():
             ON DELETE SET NULL
     );
     """)
+    cur.execute("""
+    CREATE TABLE IF NOT EXISTS sales (
+        sales_id SERIAL PRIMARY KEY,
+        game_id INTEGER NOT NULL,
+        na_sales DECIMAL(6,2),
+        eu_sales DECIMAL(6,2),
+        jp_sales DECIMAL(6,2),
+        other_sales DECIMAL(6,2),
+        global_sales DECIMAL(6,2),
+        FOREIGN KEY (game_id) REFERENCES games(game_id)
+            ON DELETE CASCADE
+    );
+    """)
+
     db.commit()
     cur.close()
