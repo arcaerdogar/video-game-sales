@@ -26,6 +26,17 @@ def init_db():
     db = get_db()
     cur = db.cursor()
     cur.execute("""
+    CREATE TABLE IF NOT EXISTS publishers (
+        publisher_id SERIAL PRIMARY KEY,
+        headquarters_region_id INTEGER,
+        publisher_name VARCHAR(255) NOT NULL,
+        founded_year INTEGER,
+        website VARCHAR(255),
+        FOREIGN KEY (headquarters_region_id) REFERENCES regions(region_id)
+            ON DELETE SET NULL
+    );
+    """)    
+    cur.execute("""
     CREATE TABLE IF NOT EXISTS games (
         game_id SERIAL PRIMARY KEY,
         title VARCHAR(255) NOT NULL,
@@ -37,6 +48,14 @@ def init_db():
             ON DELETE CASCADE,
         FOREIGN KEY (publisher_id) REFERENCES publishers(publisher_id)
             ON DELETE SET NULL
+    );
+    """)
+    cur.execute("""
+    CREATE TABLE IF NOT EXISTS regions (
+        region_id SERIAL PRIMARY KEY,
+        region_name VARCHAR(100) NOT NULL,
+        continent VARCHAR(100) NOT NULL,
+        currency VARCHAR(50) NOT NULL
     );
     """)
     db.commit()
