@@ -51,7 +51,7 @@ def init_db():
         global_sales DECIMAL(6,2),
         FOREIGN KEY (game_id) REFERENCES games(game_id)
             ON DELETE CASCADE
-=======
+
     CREATE TABLE IF NOT EXISTS manufacturers (
         manufacturer_id SERIAL PRIMARY KEY,
         headquarters_region_id INTEGER,
@@ -71,7 +71,7 @@ def init_db():
         generation INTEGER,
         FOREIGN KEY (manufacturer_id)
             REFERENCES manufacturers(manufacturer_id) ON DELETE SET NULL
->>>>>>> 68d9aa5cc9af2ad5fb4d373f25caa3a22bbab150
+                
     );
     """)
 
