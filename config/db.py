@@ -58,5 +58,40 @@ def init_db():
         currency VARCHAR(50) NOT NULL
     );
     """)
+
+    CREATE TABLE IF NOT EXISTS sales (
+        sales_id SERIAL PRIMARY KEY,
+        game_id INTEGER NOT NULL,
+        na_sales DECIMAL(6,2),
+        eu_sales DECIMAL(6,2),
+        jp_sales DECIMAL(6,2),
+        other_sales DECIMAL(6,2),
+        global_sales DECIMAL(6,2),
+        FOREIGN KEY (game_id) REFERENCES games(game_id)
+            ON DELETE CASCADE
+
+    CREATE TABLE IF NOT EXISTS manufacturers (
+        manufacturer_id SERIAL PRIMARY KEY,
+        headquarters_region_id INTEGER,
+        manufacturer_name VARCHAR(150) UNIQUE NOT NULL,
+        founded_year INTEGER,
+        num_employees INTEGER,
+        FOREIGN KEY (headquarters_region_id)
+            REFERENCES regions(region_id) ON DELETE SET NULL
+    );
+    """)
+    cur.execute("""
+    CREATE TABLE IF NOT EXISTS platforms (
+        platform_id SERIAL PRIMARY KEY,
+        manufacturer_id INTEGER,
+        platform_name VARCHAR(120) UNIQUE NOT NULL,
+        release_year INTEGER,
+        generation INTEGER,
+        FOREIGN KEY (manufacturer_id)
+            REFERENCES manufacturers(manufacturer_id) ON DELETE SET NULL
+                
+    );
+    """)
+
     db.commit()
     cur.close()
