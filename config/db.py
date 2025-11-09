@@ -25,6 +25,40 @@ def close_db(e=None):
 def init_db():
     db = get_db()
     cur = db.cursor()
+
+    cur.execute("""
+    CREATE TABLE IF NOT EXISTS regions (
+        region_id SERIAL PRIMARY KEY,
+        region_name VARCHAR(100) NOT NULL,
+        continent VARCHAR(100) NOT NULL,
+        currency VARCHAR(50) NOT NULL
+    );
+    """)
+
+    cur.execute("""
+    CREATE TABLE IF NOT EXISTS manufacturers (
+        manufacturer_id SERIAL PRIMARY KEY,
+        headquarters_region_id INTEGER,
+        manufacturer_name VARCHAR(150) UNIQUE NOT NULL,
+        founded_year INTEGER,
+        num_employees INTEGER,
+        FOREIGN KEY (headquarters_region_id)
+            REFERENCES regions(region_id) ON DELETE SET NULL
+    );
+    """)
+
+    cur.execute("""
+    CREATE TABLE IF NOT EXISTS platforms (
+        platform_id SERIAL PRIMARY KEY,
+        manufacturer_id INTEGER,
+        platform_name VARCHAR(120) UNIQUE NOT NULL,
+        release_year INTEGER,
+        generation INTEGER,
+        FOREIGN KEY (manufacturer_id)
+            REFERENCES manufacturers(manufacturer_id) ON DELETE SET NULL
+                
+    );
+    """)
     cur.execute("""
     CREATE TABLE IF NOT EXISTS publishers (
         publisher_id SERIAL PRIMARY KEY,
@@ -50,14 +84,7 @@ def init_db():
             ON DELETE SET NULL
     );
     """)
-    cur.execute("""
-    CREATE TABLE IF NOT EXISTS regions (
-        region_id SERIAL PRIMARY KEY,
-        region_name VARCHAR(100) NOT NULL,
-        continent VARCHAR(100) NOT NULL,
-        currency VARCHAR(50) NOT NULL
-    );
-    """)
+    
     cur.execute("""
     CREATE TABLE IF NOT EXISTS sales (
         sales_id SERIAL PRIMARY KEY,
@@ -71,29 +98,7 @@ def init_db():
             ON DELETE CASCADE
    );
     """)
-    cur.execute("""
-    CREATE TABLE IF NOT EXISTS manufacturers (
-        manufacturer_id SERIAL PRIMARY KEY,
-        headquarters_region_id INTEGER,
-        manufacturer_name VARCHAR(150) UNIQUE NOT NULL,
-        founded_year INTEGER,
-        num_employees INTEGER,
-        FOREIGN KEY (headquarters_region_id)
-            REFERENCES regions(region_id) ON DELETE SET NULL
-    );
-    """)
-    cur.execute("""
-    CREATE TABLE IF NOT EXISTS platforms (
-        platform_id SERIAL PRIMARY KEY,
-        manufacturer_id INTEGER,
-        platform_name VARCHAR(120) UNIQUE NOT NULL,
-        release_year INTEGER,
-        generation INTEGER,
-        FOREIGN KEY (manufacturer_id)
-            REFERENCES manufacturers(manufacturer_id) ON DELETE SET NULL
-                
-    );
-    """)
+    
 
     db.commit()
     cur.close()

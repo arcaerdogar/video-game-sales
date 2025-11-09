@@ -1,7 +1,7 @@
 from flask import Flask, jsonify, render_template
 from datetime import datetime
 
-from config.db import get_db
+from config.db import get_db, init_db
 
 app = Flask(__name__)
 
@@ -28,6 +28,11 @@ def health_check():
 def home_page():
     return render_template("home_page.html", day = datetime.today().strftime("%A")), 200
 
-
+with app.app_context():
+    try:
+        init_db()
+        print("Database initialized successfully.")
+    except Exception as e:
+        print("Database initialization failed:", e)
 
 app.run(host="localhost", port=8080, debug=True)
