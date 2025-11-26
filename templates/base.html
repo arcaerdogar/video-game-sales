@@ -4,7 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{% block title %}Video Game Sales{% endblock %}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='reset.css') }}" />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='reset.css') }}"
+    />
     <style>
       :root {
         --bg: #f5f7fb;
@@ -28,18 +31,23 @@
       .app-shell {
         max-width: 1100px;
         margin: 0 auto;
-        padding-bottom: 3rem;
+        padding: 0 1.5rem 3rem;
       }
       header.app-header {
         position: sticky;
         top: 0;
         background: var(--card);
         border-bottom: 1px solid var(--border);
+        z-index: 10;
+        width: 100%;
+      }
+      .app-header-inner {
+        max-width: 1100px;
+        margin: 0 auto;
         padding: 1.25rem 1.5rem;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        z-index: 10;
       }
       .brand {
         font-weight: 700;
@@ -54,7 +62,7 @@
         color: var(--primary);
       }
       main {
-        padding: 2rem 1.5rem;
+        padding: 2rem 0;
       }
       .panel {
         background: var(--card);
@@ -139,7 +147,7 @@
         margin: 0.25rem 0 0;
       }
       @media (max-width: 640px) {
-        header.app-header {
+        .app-header-inner {
           flex-direction: column;
           align-items: flex-start;
           gap: 0.75rem;
@@ -149,19 +157,26 @@
     {% block extra_head %}{% endblock %}
   </head>
   <body>
-    <div class="app-shell">
-      <header class="app-header">
+    <header class="app-header">
+      <div class="app-header-inner">
         <div class="brand">Video Game Sales</div>
         <nav>
-          <a href="{{ url_for('home_page') }}" class="{% if (active_page|default('home')) == 'home' %}active{% endif %}">Home</a>
-          <a href="{{ url_for('games_page') }}" class="{% if active_page == 'games' %}active{% endif %}">Games</a>
+          <a
+            href="{{ url_for('home_page') }}"
+            class="{% if (active_page|default('home')) == 'home' %}active{% endif %}"
+            >Home</a
+          >
+          <a
+            href="{{ url_for('games.games_index') }}"
+            class="{% if active_page == 'games' %}active{% endif %}"
+            >Games</a
+          >
         </nav>
-      </header>
-      <main>
-        {% block content %}{% endblock %}
-      </main>
+      </div>
+    </header>
+    <div class="app-shell">
+      <main>{% block content %}{% endblock %}</main>
       <footer>Video Game Sales Dashboard</footer>
     </div>
   </body>
 </html>
-
