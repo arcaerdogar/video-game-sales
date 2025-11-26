@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Video Game Sales • Games{% endblock %}
+
+{% block content %}
+  {% set mock_games = [
+    {"title": "Wii Sports", "platform": "Wii", "year": 2006, "genre": "Sports", "publisher": "Nintendo", "sales": 82.5},
+    {"title": "GTA V", "platform": "PS3", "year": 2013, "genre": "Action", "publisher": "Rockstar Games", "sales": 21.4},
+    {"title": "Mario Kart 8 Deluxe", "platform": "Switch", "year": 2017, "genre": "Racing", "publisher": "Nintendo", "sales": 45.3},
+    {"title": "PUBG", "platform": "PC", "year": 2017, "genre": "Shooter", "publisher": "Krafton", "sales": 42.0},
+    {"title": "Red Dead Redemption 2", "platform": "PS4", "year": 2018, "genre": "Action", "publisher": "Rockstar Games", "sales": 29.0},
+    {"title": "Animal Crossing: New Horizons", "platform": "Switch", "year": 2020, "genre": "Simulation", "publisher": "Nintendo", "sales": 38.6},
+    {"title": "FIFA 21", "platform": "PS4", "year": 2020, "genre": "Sports", "publisher": "EA Sports", "sales": 12.0}
+  ] %}
+
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <p class="eyebrow">Katalog</p>
+        <h1 style="margin: 0.25rem 0;">Oyun Listesi</h1>
+        <p class="muted">Platform ve türe göre filtrelenmiş tablo için taslak.</p>
+      </div>
+      <a class="btn btn-primary" href="#">Yeni Oyun Ekle</a>
+    </div>
+
+    <div class="grid" style="margin-bottom: 1rem;">
+      <label>
+        <span class="eyebrow">Platform</span>
+        <select style="width: 100%; margin-top: 0.4rem;">
+          <option>Hepsi</option>
+          <option>Wii</option>
+          <option>PS3</option>
+          <option>Switch</option>
+        </select>
+      </label>
+      <label>
+        <span class="eyebrow">Tür</span>
+        <select style="width: 100%; margin-top: 0.4rem;">
+          <option>Hepsi</option>
+          <option>Sports</option>
+          <option>Action</option>
+          <option>Racing</option>
+          <option>Shooter</option>
+        </select>
+      </label>
+      <button class="btn btn-ghost" style="align-self: flex-end;">Filtrele</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>İsim</th>
+          <th>Platform</th>
+          <th>Yıl</th>
+          <th>Tür</th>
+          <th>Yayıncı</th>
+          <th style="text-align:right;">Global Satış (M)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for game in mock_games %}
+          <tr>
+            <td>{{ game.title }}</td>
+            <td>{{ game.platform }}</td>
+            <td>{{ game.year }}</td>
+            <td>{{ game.genre }}</td>
+            <td>{{ game.publisher }}</td>
+            <td style="text-align:right;">{{ "%.1f"|format(game.sales) }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div style="display:flex; justify-content:space-between; margin-top:1rem; color: var(--muted);">
+      <span>Toplam 7 kayıt (mock)</span>
+      <span>Sayfa 1 / 3</span>
+    </div>
+  </section>
+{% endblock %}
+

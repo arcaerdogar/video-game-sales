@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Video Game Sales{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='reset.css') }}" />
+    <style>
+      :root {
+        --bg: #f5f7fb;
+        --card: #ffffff;
+        --border: #e1e7f5;
+        --text: #111322;
+        --muted: #6b7280;
+        --primary: #2563eb;
+        --accent: #0ea5e9;
+      }
+      body {
+        font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+      }
+      a {
+        text-decoration: none;
+        color: inherit;
+      }
+      .app-shell {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding-bottom: 3rem;
+      }
+      header.app-header {
+        position: sticky;
+        top: 0;
+        background: var(--card);
+        border-bottom: 1px solid var(--border);
+        padding: 1.25rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 10;
+      }
+      .brand {
+        font-weight: 700;
+        font-size: 1.15rem;
+      }
+      nav a {
+        margin-left: 1rem;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      nav a.active {
+        color: var(--primary);
+      }
+      main {
+        padding: 2rem 1.5rem;
+      }
+      .panel {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+      .panel-header {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+      .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+      .muted {
+        color: var(--muted);
+        line-height: 1.4;
+      }
+      .btn {
+        border-radius: 999px;
+        padding: 0.6rem 1.3rem;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+      }
+      .btn-primary {
+        background: var(--primary);
+        color: #fff;
+      }
+      .btn-ghost {
+        background: rgba(37, 99, 235, 0.12);
+        color: var(--primary);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+      }
+      th,
+      td {
+        padding: 0.85rem 0.75rem;
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+      }
+      thead {
+        background: #f8fafc;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+      }
+      footer {
+        text-align: center;
+        color: var(--muted);
+        padding: 1rem 0 2rem;
+        font-size: 0.9rem;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1rem;
+      }
+      .metric-card {
+        background: var(--card);
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        padding: 1.25rem;
+      }
+      .metric-card .value {
+        font-size: 2.25rem;
+        font-weight: 700;
+        margin: 0.25rem 0 0;
+      }
+      @media (max-width: 640px) {
+        header.app-header {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 0.75rem;
+        }
+      }
+    </style>
+    {% block extra_head %}{% endblock %}
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="brand">Video Game Sales</div>
+        <nav>
+          <a href="{{ url_for('home_page') }}" class="{% if (active_page|default('home')) == 'home' %}active{% endif %}">Home</a>
+          <a href="{{ url_for('games_page') }}" class="{% if active_page == 'games' %}active{% endif %}">Games</a>
+        </nav>
+      </header>
+      <main>
+        {% block content %}{% endblock %}
+      </main>
+      <footer>Video Game Sales Dashboard</footer>
+    </div>
+  </body>
+</html>
+

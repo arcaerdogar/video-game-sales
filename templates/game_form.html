@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Game Form • Video Game Sales{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <p class="eyebrow">Yönetim</p>
+        <h1 style="margin: 0.25rem 0;">Yeni Oyun Ekle</h1>
+        <p class="muted">Formu doldurup kaydet; mock amaçlıdır.</p>
+      </div>
+      <a class="btn btn-ghost" href="#">Listeye dön</a>
+    </div>
+
+    <form style="margin-top: 1.5rem;">
+      <div class="grid">
+        <label>
+          <span class="eyebrow">İsim</span>
+          <input type="text" placeholder="Game Title" style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
+        </label>
+        <label>
+          <span class="eyebrow">Platform</span>
+          <input type="text" placeholder="Platform" style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
+        </label>
+        <label>
+          <span class="eyebrow">Çıkış Yılı</span>
+          <input type="number" placeholder="2017" style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
+        </label>
+        <label>
+          <span class="eyebrow">Tür</span>
+          <input type="text" placeholder="Action" style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
+        </label>
+        <label>
+          <span class="eyebrow">Yayıncı</span>
+          <input type="text" placeholder="Publisher" style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
+        </label>
+      </div>
+
+      <h2 style="margin: 1.5rem 0 0.5rem;">Satışlar (Milyon)</h2>
+      <div class="grid">
+        <label>
+          <span class="eyebrow">NA</span>
+          <input type="number" step="0.01" placeholder="0.00" style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
+        </label>
+        <label>
+          <span class="eyebrow">EU</span>
+          <input type="number" step="0.01" placeholder="0.00" style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
+        </label>
+        <label>
+          <span class="eyebrow">JP</span>
+          <input type="number" step="0.01" placeholder="0.00" style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
+        </label>
+        <label>
+          <span class="eyebrow">Other</span>
+          <input type="number" step="0.01" placeholder="0.00" style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
+        </label>
+      </div>
+
+      <div style="display:flex; gap:0.75rem; margin-top:1.5rem;">
+        <button class="btn btn-primary" type="button">Kaydet</button>
+        <button class="btn btn-ghost" type="button">İptal</button>
+      </div>
+    </form>
+  </section>
+{% endblock %}
+

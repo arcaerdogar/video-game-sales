@@ -1,19 +1,73 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="/static/reset.css" />
-    <link rel="stylesheet" href="/static/home_page.css" />
-    <title>Video Game Sales Home Page</title>
-  </head>
-  <body>
-    <div class="home-page-container">
-      <h1 class="home-page-title">Welcome to the Video Game Sales API</h1>
-      <p class="home-page-description">
-        This is the home page for the Video Game Sales API. Have a nice {{ day
-        }}!
-      </p>
+{% extends "base.html" %}
+
+{% block title %}Video Game Sales • Dashboard{% endblock %}
+
+{% block content %}
+  {% set highlight_games = [
+    {"title": "Wii Sports", "platform": "Wii", "sales": 82.5},
+    {"title": "GTA V", "platform": "PS3 / PS4", "sales": 55.9},
+    {"title": "Mario Kart 8 Deluxe", "platform": "Switch", "sales": 45.3},
+    {"title": "PUBG", "platform": "PC", "sales": 42.0},
+    {"title": "Red Dead Redemption 2", "platform": "PS4", "sales": 29.0}
+  ] %}
+
+  <section class="panel" style="background: linear-gradient(135deg, #2563eb, #0ea5e9); color: white;">
+    <div class="panel-header" style="align-items: flex-start;">
+      <div>
+        <p class="eyebrow" style="color: rgba(255,255,255,0.8);">Dashboard</p>
+        <h1 style="margin: 0.25rem 0;">Video Game Sales Snapshot</h1>
+        <p style="max-width: 540px; line-height: 1.5;">
+          Bugün {{ day }}. Top oyun satışlarının hızlı özeti: popüler platformlar, türler ve kısa bir liderlik tablosu. Aşağıdaki mock değerler tasarım için örnek teşkil eder.
+        </p>
+      </div>
+      <a class="btn btn-primary" style="background: white; color: #2563eb;" href="#">Games Sayfası →</a>
     </div>
-  </body>
-</html>
+  </section>
+
+  <section class="grid" style="margin-bottom: 1.5rem;">
+    <article class="metric-card">
+      <p class="eyebrow">Toplam Oyun</p>
+      <p class="value">350+</p>
+      <p class="muted">Kayıtlı mock veri</p>
+    </article>
+    <article class="metric-card">
+      <p class="eyebrow">Global Satış</p>
+      <p class="value">1.2B+</p>
+      <p class="muted">Milyon adet</p>
+    </article>
+    <article class="metric-card">
+      <p class="eyebrow">Favori Platform</p>
+      <p class="value">Switch</p>
+      <p class="muted">%32 pay</p>
+    </article>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <p class="eyebrow">En Çok Satanlar</p>
+        <h2 style="margin: 0.25rem 0;">Top 5 Oyun</h2>
+        <p class="muted">Mock verileri tablo halinde gösteriyoruz.</p>
+      </div>
+      <a class="btn btn-ghost" href="#">Tüm Liste</a>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Oyun</th>
+          <th>Platform</th>
+          <th style="text-align:right;">Global Satış (M)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for game in highlight_games %}
+          <tr>
+            <td>{{ game.title }}</td>
+            <td>{{ game.platform }}</td>
+            <td style="text-align:right;">{{ "%.1f"|format(game.sales) }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+{% endblock %}
