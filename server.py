@@ -30,11 +30,11 @@ def home_page():
 
 @app.route("/games", methods=["GET"])
 def games_page():
-    return render_template("games_list.html", active_page="games"), 200
+    return render_template("games/games_list.html", active_page="games"), 200
 
 @app.route("/games/<int:game_id>", methods=["GET"])
 def games_detail_page(game_id):
-    return render_template("game_detail.html", active_page="games"), 200
+    return render_template("games/game_detail.html", active_page="games"), 200
 
 @app.route("/games/new", methods=["GET"])
 def games_form_page():
