@@ -8,4 +8,3 @@ class Sales:
         self.other_sales = other_sales
         self.global_sales = global_sales
 
-#This is where we will define our Sales model and its interactions with the database.

@@ -1,0 +1,16 @@
+<h1>Games</h1>
+
+<a href="/games/new">Add Game</a>
+
+<ul>
+  {% for g in games %}
+  <li>
+    <a href="/games/{{ g.game_id }}">{{ g.title }}</a>
+
+    <form action="/games/{{ g.game_id }}" method="POST" style="display: inline">
+      <input type="hidden" name="_method" value="DELETE" />
+      <button type="submit">Delete</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>

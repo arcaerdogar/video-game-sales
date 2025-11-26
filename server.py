@@ -2,8 +2,17 @@ from flask import Flask, jsonify, render_template
 from datetime import datetime
 
 from config.db import get_db, init_db
+from routes.games import games_bp
+from routes.manufacturers import manufacturers_bp
+from routes.platforms import platforms_bp
+from routes.publishers import publishers_bp
+from routes.regions import regions_bp
+from routes.sales import sales_bp
+
 
 app = Flask(__name__)
+app.secret_key = "sfkmglk"
+
 
 def test_db_connection():
     with app.app_context():
@@ -17,7 +26,9 @@ def test_db_connection():
         except Exception as e:
             print("Database connection failed:", e)
 
+
 test_db_connection()
+
 
 @app.route("/healthcheck", methods=["GET"])
 def health_check():
@@ -26,19 +37,24 @@ def health_check():
 
 @app.route("/", methods=["GET"])
 def home_page():
-    return render_template("home_page.html", day = datetime.today().strftime("%A"), active_page="home"), 200
+    return (
+        render_template(
+            "home_page.html",
+            day=datetime.today().strftime("%A"),
+            active_page="home",
+        ),
+        200,
+    )
 
-@app.route("/games", methods=["GET"])
-def games_page():
-    return render_template("games/games_list.html", active_page="games"), 200
 
-@app.route("/games/<int:game_id>", methods=["GET"])
-def games_detail_page(game_id):
-    return render_template("games/game_detail.html", active_page="games"), 200
+# Register blueprints
+app.register_blueprint(games_bp)
+app.register_blueprint(manufacturers_bp)
+app.register_blueprint(platforms_bp)
+app.register_blueprint(publishers_bp)
+app.register_blueprint(regions_bp)
+app.register_blueprint(sales_bp)
 
-@app.route("/games/new", methods=["GET"])
-def games_form_page():
-    return render_template("game_form.html", active_page="games"), 200
 
 with app.app_context():
     try:
@@ -47,4 +63,6 @@ with app.app_context():
     except Exception as e:
         print("Database initialization failed:", e)
 
-app.run(host="localhost", port=8080, debug=True)
+
+if __name__ == "__main__":
+    app.run(host="localhost", port=8080, debug=True)
