@@ -1,68 +1,62 @@
-{% extends "base.html" %}
-
-{% block title %}Game Detail • Video Game Sales{% endblock %}
-
-{% block content %}
-  {% set game = {
-    "title": "The Legend of Zelda: Breath of the Wild",
-    "platform": "Nintendo Switch",
-    "genre": "Adventure",
-    "publisher": "Nintendo",
-    "year": 2017,
-    "sales": {"na": 8.4, "eu": 6.9, "jp": 1.9, "other": 3.3}
-  } %}
-  {% set global_sales = "%.1f"|format(game.sales.na + game.sales.eu + game.sales.jp + game.sales.other) %}
-
-  <section class="panel">
-    <div class="panel-header">
-      <div>
-        <p class="eyebrow">Oyun Detayı</p>
-        <h1 style="margin: 0.25rem 0;">{{ game.title }}</h1>
-        <p class="muted">{{ game.genre }} • {{ game.platform }} • {{ game.year }}</p>
-      </div>
-      <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
-        <a class="btn btn-ghost" href="#">Düzenle</a>
-        <button class="btn btn-primary" style="background:#e11d48;">Sil</button>
-      </div>
+{% extends "base.html" %} {% block title %}{{ game.title }} • Video Game Sales{%
+endblock %} {% block content %}
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <p class="eyebrow">Oyun Detayı</p>
+      <h1 style="margin: 0.25rem 0">{{ game.title }}</h1>
+      <p class="muted">
+        {{ game.genre }} • {{ game.platform_name }} • {{ game.release_year if
+        game.release_year else 'N/A' }}
+      </p>
     </div>
-
-    <div class="grid" style="margin-top: 1.5rem;">
-      <article class="metric-card">
-        <p class="eyebrow">Platform</p>
-        <p class="value" style="font-size:1.35rem;">{{ game.platform }}</p>
-      </article>
-      <article class="metric-card">
-        <p class="eyebrow">Yayıncı</p>
-        <p class="value" style="font-size:1.35rem;">{{ game.publisher }}</p>
-      </article>
-      <article class="metric-card">
-        <p class="eyebrow">Global Satış</p>
-        <p class="value">{{ global_sales }}</p>
-      </article>
+    <div style="display: flex; gap: 0.75rem; flex-wrap: wrap">
+      <a class="btn btn-ghost" href="#">Düzenle</a>
+      <button class="btn btn-primary" style="background: #e11d48">Sil</button>
     </div>
+  </div>
 
-    <h2 style="margin-top: 2rem;">Bölgesel Satışlar</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>NA</th>
-          <th>EU</th>
-          <th>JP</th>
-          <th>Other</th>
-          <th>Global</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>{{ game.sales.na }}M</td>
-          <td>{{ game.sales.eu }}M</td>
-          <td>{{ game.sales.jp }}M</td>
-          <td>{{ game.sales.other }}M</td>
-          <td>{{ global_sales }}M</td>
-        </tr>
-      </tbody>
-    </table>
-    <a class="btn btn-ghost" style="margin-top: 1rem;" href="#">← Listeye dön</a>
-  </section>
+  <div class="grid" style="margin-top: 1.5rem">
+    <article class="metric-card">
+      <p class="eyebrow">Platform</p>
+      <p class="value" style="font-size: 1.35rem">{{ game.platform_name }}</p>
+    </article>
+    <article class="metric-card">
+      <p class="eyebrow">Yayıncı</p>
+      <p class="value" style="font-size: 1.35rem">{{ game.publisher_name }}</p>
+    </article>
+    <article class="metric-card">
+      <p class="eyebrow">Global Satış</p>
+      <p class="value">{{ "%.1f"|format(game.global_sales) }}</p>
+    </article>
+  </div>
+
+  <h2 style="margin-top: 2rem">Bölgesel Satışlar</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>NA</th>
+        <th>EU</th>
+        <th>JP</th>
+        <th>Other</th>
+        <th>Global</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>{{ "%.1f"|format(game.na_sales) }}M</td>
+        <td>{{ "%.1f"|format(game.eu_sales) }}M</td>
+        <td>{{ "%.1f"|format(game.jp_sales) }}M</td>
+        <td>{{ "%.1f"|format(game.other_sales) }}M</td>
+        <td>{{ "%.1f"|format(game.global_sales) }}M</td>
+      </tr>
+    </tbody>
+  </table>
+  <a
+    class="btn btn-ghost"
+    style="margin-top: 1rem"
+    href="{{ url_for('games.games_index') }}"
+    >← Listeye dön</a
+  >
+</section>
 {% endblock %}
-

@@ -1,7 +1,7 @@
 from flask import Flask, jsonify, render_template
 from datetime import datetime
 
-from config.db import get_db, init_db
+from config.db import get_db
 from routes.games import games_bp
 from routes.manufacturers import manufacturers_bp
 from routes.platforms import platforms_bp
@@ -54,15 +54,6 @@ app.register_blueprint(platforms_bp)
 app.register_blueprint(publishers_bp)
 app.register_blueprint(regions_bp)
 app.register_blueprint(sales_bp)
-
-
-with app.app_context():
-    try:
-        init_db()
-        print("Database initialized successfully.")
-    except Exception as e:
-        print("Database initialization failed:", e)
-
 
 if __name__ == "__main__":
     app.run(host="localhost", port=8080, debug=True)
