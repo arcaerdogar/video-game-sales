@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Oyun Düzenle • Video Game Sales{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <p class="eyebrow">Yönetim</p>
+        <h1 style="margin: 0.25rem 0;">Oyun Düzenle</h1>
+        <p class="muted">Oyun bilgilerini düzenleyin veya silin.</p>
+      </div>
+      <a class="btn btn-ghost" href="{{ url_for('games.games_index') }}">← Listeye dön</a>
+    </div>
+
+    {% if game %}
+    <form method="POST" action="{{ url_for('games.games_action_handler') }}" style="margin-top: 1.5rem;">
+      <input type="hidden" name="action" value="UPDATE">
+      <input type="hidden" name="id" value="{{ game.game_id }}">
+
+      <div class="grid">
+        <label>
+          <span class="eyebrow">İsim *</span>
+          <input type="text" name="title" value="{{ game.title }}" placeholder="Game Title" required style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
+        </label>
+        <label>
+          <span class="eyebrow">Platform *</span>
+          <select name="platform_id" required style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);">
+            <option value="">Platform Seçin</option>
+            {% if platforms %}
+              {% for platform in platforms %}
+                <option value="{{ platform.platform_id }}" {% if game.platform_id == platform.platform_id %}selected{% endif %}>{{ platform.platform_name }}</option>
+              {% endfor %}
+            {% else %}
+              <option value="1" {% if game.platform_id == 1 %}selected{% endif %}>Wii</option>
+              <option value="2" {% if game.platform_id == 2 %}selected{% endif %}>PS3</option>
+              <option value="3" {% if game.platform_id == 3 %}selected{% endif %}>Switch</option>
+            {% endif %}
+          </select>
+        </label>
+        <label>
+          <span class="eyebrow">Çıkış Yılı *</span>
+          <input type="number" name="release_year" value="{{ game.release_year if game.release_year else '' }}" placeholder="2017" min="1970" max="2030" required readonly style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border); background-color:#f5f5f5; cursor:not-allowed;" />
+        </label>
+        <label>
+          <span class="eyebrow">Tür *</span>
+          <select name="genre" required style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);">
+            <option value="">Tür Seçin</option>
+            <option value="Action" {% if game.genre == 'Action' %}selected{% endif %}>Action</option>
+            <option value="Sports" {% if game.genre == 'Sports' %}selected{% endif %}>Sports</option>
+            <option value="Racing" {% if game.genre == 'Racing' %}selected{% endif %}>Racing</option>
+            <option value="Shooter" {% if game.genre == 'Shooter' %}selected{% endif %}>Shooter</option>
+            <option value="Adventure" {% if game.genre == 'Adventure' %}selected{% endif %}>Adventure</option>
+            <option value="Simulation" {% if game.genre == 'Simulation' %}selected{% endif %}>Simulation</option>
+            <option value="RPG" {% if game.genre == 'RPG' %}selected{% endif %}>RPG</option>
+            <option value="Strategy" {% if game.genre == 'Strategy' %}selected{% endif %}>Strategy</option>
+          </select>
+        </label>
+        <label>
+          <span class="eyebrow">Yayıncı *</span>
+          <select name="publisher_id" required style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);">
+            <option value="">Yayıncı Seçin</option>
+            {% if publishers %}
+              {% for publisher in publishers %}
+                <option value="{{ publisher.publisher_id }}" {% if game.publisher_id == publisher.publisher_id %}selected{% endif %}>{{ publisher.publisher_name }}</option>
+              {% endfor %}
+            {% else %}
+              <option value="1" {% if game.publisher_id == 1 %}selected{% endif %}>Nintendo</option>
+              <option value="2" {% if game.publisher_id == 2 %}selected{% endif %}>Rockstar Games</option>
+              <option value="3" {% if game.publisher_id == 3 %}selected{% endif %}>EA Sports</option>
+            {% endif %}
+          </select>
+        </label>
+      </div>
+
+      <h2 style="margin: 1.5rem 0 0.5rem;">Satışlar (Milyon)</h2>
+      <div class="grid">
+        <label>
+          <span class="eyebrow">NA Satış</span>
+          <input type="number" name="na_sales" step="0.01" value="{{ game.na_sales if game.na_sales else '0.00' }}" placeholder="0.00" min="0" style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
+        </label>
+        <label>
+          <span class="eyebrow">EU Satış</span>
+          <input type="number" name="eu_sales" step="0.01" value="{{ game.eu_sales if game.eu_sales else '0.00' }}" placeholder="0.00" min="0" style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
+        </label>
+        <label>
+          <span class="eyebrow">JP Satış</span>
+          <input type="number" name="jp_sales" step="0.01" value="{{ game.jp_sales if game.jp_sales else '0.00' }}" placeholder="0.00" min="0" style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
+        </label>
+        <label>
+          <span class="eyebrow">Other Satış</span>
+          <input type="number" name="other_sales" step="0.01" value="{{ game.other_sales if game.other_sales else '0.00' }}" placeholder="0.00" min="0" style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
+        </label>
+      </div>
+
+      <div style="display:flex; gap:0.75rem; margin-top:1.5rem; align-items:center; flex-wrap:wrap;">
+        <button class="btn btn-primary" type="submit">Güncelle</button>
+        <form method="POST" action="{{ url_for('games.games_action_handler') }}" style="display: inline;" onsubmit="return confirm('Bu oyunu silmek istediğinizden emin misiniz?');">
+          <input type="hidden" name="action" value="DELETE">
+          <input type="hidden" name="id" value="{{ game.game_id }}">
+          <button class="btn btn-primary" type="submit" style="background: #e11d48; border: none; cursor: pointer;">Sil</button>
+        </form>
+        <a class="btn btn-ghost" href="{{ url_for('games.games_index') }}" style="text-decoration:none;">İptal</a>
+      </div>
+    </form>
+    {% else %}
+    <div style="margin-top: 1.5rem; padding: 1rem; background: #fef2f2; border: 1px solid #fecaca; border-radius: 12px;">
+      <p style="color: #991b1b; margin: 0;">Oyun bulunamadı.</p>
+    </div>
+    {% endif %}
+  </section>
+{% endblock %}

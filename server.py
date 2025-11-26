@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, render_template
+from flask import Flask, jsonify, render_template, request
 from datetime import datetime
 
 from config.db import get_db
@@ -45,6 +45,33 @@ def home_page():
         ),
         200,
     )
+
+
+# Geçici route - Yeni oyun ekleme sayfası
+@app.route("/games/new", methods=["GET"])
+def games_new():
+    return render_template("games/game_form.html", active_page="games"), 200
+
+
+# Geçici route - Oyun düzenleme sayfası
+@app.route("/games/edit", methods=["GET"])
+def games_edit():
+    from repositories.game_repo import get_game_with_details_by_id
+    from repositories.platform_repo import get_all_platforms
+    from repositories.publishers_repo import get_all_publishers
+    
+    game_id = request.args.get("id")
+    game = None
+    if game_id:
+        try:
+            game = get_game_with_details_by_id(int(game_id))
+        except (ValueError, TypeError):
+            pass
+    
+    platforms = get_all_platforms()
+    publishers = get_all_publishers()
+    
+    return render_template("games/game_edit.html", game=game, platforms=platforms, publishers=publishers, active_page="games"), 200
 
 
 # Register blueprints
