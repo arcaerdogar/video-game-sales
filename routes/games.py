@@ -1,5 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, flash, url_for
 from repositories.game_repo import get_all_games, get_game_by_id, get_all_games_with_details, get_game_with_details_by_id, get_games_count
+from repositories.platform_repo import get_all_platforms
+from repositories.publishers_repo import get_all_publishers
 from actions.games import handle_game_action
 import math
 
@@ -39,6 +41,39 @@ def games_show(id):
         return redirect(url_for("games.games_index"))
 
     return render_template("games/game_detail.html", game=game, active_page="games")
+
+
+@games_bp.route("/games/new", methods=["GET"])
+def games_new():
+    platforms = get_all_platforms(limit=1000, offset=0)
+    publishers = get_all_publishers(limit=1000, offset=0)
+    
+    return render_template(
+        "games/game_form.html",
+        platforms=platforms,
+        publishers=publishers,
+        active_page="games"
+    )
+
+
+@games_bp.route("/games/<int:id>/edit", methods=["GET"])
+def games_edit(id):
+    game = get_game_with_details_by_id(id)
+    
+    if game is None:
+        flash("Game not found.", "error")
+        return redirect(url_for("games.games_index"))
+    
+    platforms = get_all_platforms(limit=1000, offset=0)
+    publishers = get_all_publishers(limit=1000, offset=0)
+    
+    return render_template(
+        "games/game_edit.html",
+        game=game,
+        platforms=platforms,
+        publishers=publishers,
+        active_page="games"
+    )
 
 
 @games_bp.route("/games/action", methods=["POST"])

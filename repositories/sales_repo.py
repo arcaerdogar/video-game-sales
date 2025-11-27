@@ -146,6 +146,39 @@ def update_sales(
     cursor.close()
 
 
+def get_sales_by_game_id(game_id):
+    db = get_db()
+    cursor = db.cursor()
+    cursor.execute(
+        """
+        SELECT 
+            s.sales_id,
+            s.game_id,
+            s.na_sales,
+            s.eu_sales,
+            s.jp_sales,
+            s.other_sales,
+            s.global_sales
+        FROM sales s
+        WHERE s.game_id = %s;
+        """,
+        (game_id,),
+    )
+    row = cursor.fetchone()
+    cursor.close()
+    if row:
+        return {
+            'sales_id': row[0],
+            'game_id': row[1],
+            'na_sales': float(row[2]) if row[2] else 0.0,
+            'eu_sales': float(row[3]) if row[3] else 0.0,
+            'jp_sales': float(row[4]) if row[4] else 0.0,
+            'other_sales': float(row[5]) if row[5] else 0.0,
+            'global_sales': float(row[6]) if row[6] else 0.0
+        }
+    return None
+
+
 def delete_sales(sales_id):
     db = get_db()
     cursor = db.cursor()

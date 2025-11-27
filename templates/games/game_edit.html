@@ -95,13 +95,14 @@
 
       <div style="display:flex; gap:0.75rem; margin-top:1.5rem; align-items:center; flex-wrap:wrap;">
         <button class="btn btn-primary" type="submit">Güncelle</button>
-        <form method="POST" action="{{ url_for('games.games_action_handler') }}" style="display: inline;" onsubmit="return confirm('Bu oyunu silmek istediğinizden emin misiniz?');">
-          <input type="hidden" name="action" value="DELETE">
-          <input type="hidden" name="id" value="{{ game.game_id }}">
-          <button class="btn btn-primary" type="submit" style="background: #e11d48; border: none; cursor: pointer;">Sil</button>
-        </form>
         <a class="btn btn-ghost" href="{{ url_for('games.games_index') }}" style="text-decoration:none;">İptal</a>
       </div>
+    </form>
+
+    <form method="POST" action="{{ url_for('games.games_action_handler') }}" style="display: inline; margin-top: 1rem;" onsubmit="return confirm('Bu oyunu silmek istediğinizden emin misiniz?');">
+      <input type="hidden" name="action" value="DELETE">
+      <input type="hidden" name="id" value="{{ game.game_id }}">
+      <button class="btn btn-primary" type="submit" style="background: #e11d48; border: none; cursor: pointer;">Sil</button>
     </form>
     {% else %}
     <div style="margin-top: 1.5rem; padding: 1rem; background: #fef2f2; border: 1px solid #fecaca; border-radius: 12px;">
