@@ -2,22 +2,52 @@ from config.db import get_db
 from models.manufacturer import Manufacturer
 
 
-def get_manufacturers_count():
+def get_manufacturers_count(headquarters_region_id=None):
     db = get_db()
     cursor = db.cursor()
-    cursor.execute("SELECT COUNT(*) FROM manufacturers;")
+    
+    query = "SELECT COUNT(*) FROM manufacturers WHERE 1=1"
+    params = []
+    
+    if headquarters_region_id:
+        query += " AND headquarters_region_id = %s"
+        params.append(headquarters_region_id)
+    
+    cursor.execute(query, tuple(params))
     count = cursor.fetchone()[0]
     cursor.close()
     return count
 
 
-def get_all_manufacturers(limit=50, offset=0):
+def get_all_manufacturers(limit=50, offset=0, headquarters_region_id=None, sort_by='manufacturer_id', sort_order='ASC'):
     db = get_db()
     cursor = db.cursor()
-    cursor.execute(
-        "SELECT * FROM manufacturers ORDER BY manufacturer_id LIMIT %s OFFSET %s;",
-        (limit, offset)
-    )
+    
+    # Valid sort columns
+    valid_sort_columns = {
+        'manufacturer_id': 'manufacturer_id',
+        'manufacturer_name': 'manufacturer_name',
+        'founded_year': 'founded_year',
+        'num_employees': 'num_employees',
+        'headquarters_region_id': 'headquarters_region_id'
+    }
+    
+    # Default to manufacturer_id if invalid
+    sort_column = valid_sort_columns.get(sort_by, 'manufacturer_id')
+    sort_order = 'DESC' if sort_order.upper() == 'DESC' else 'ASC'
+    
+    query = "SELECT * FROM manufacturers WHERE 1=1"
+    params = []
+    
+    if headquarters_region_id:
+        query += " AND headquarters_region_id = %s"
+        params.append(headquarters_region_id)
+    
+    query += f" ORDER BY {sort_column} {sort_order}"
+    query += " LIMIT %s OFFSET %s"
+    params.extend([limit, offset])
+    
+    cursor.execute(query, tuple(params))
     rows = cursor.fetchall()
     cursor.close()
     return [Manufacturer(*row) for row in rows]

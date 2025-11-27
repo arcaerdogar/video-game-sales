@@ -8,15 +8,92 @@
       <h1 style="margin: 0.25rem 0">Regions List</h1>
       <p class="muted">All regions.</p>
     </div>
-    <a class="btn btn-primary" href="/regions/new">Add New Region</a>
+    <a class="btn btn-primary" href="{{ url_for('regions.regions_new') }}">Add New Region</a>
   </div>
+
+  <form method="GET" action="{{ url_for('regions.regions_index') }}" style="margin-bottom: 1rem">
+    <div class="grid">
+      <label>
+        <span class="eyebrow">Continent</span>
+        <select name="continent" style="width: 100%; margin-top: 0.4rem; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border);">
+          <option value="">All</option>
+          {% if continents %}
+            {% for c in continents %}
+              <option value="{{ c }}" {% if current_filters.continent == c %}selected{% endif %}>
+                {{ c }}
+              </option>
+            {% endfor %}
+          {% endif %}
+        </select>
+      </label>
+      <label>
+        <span class="eyebrow">Sort By</span>
+        <select name="sort_by" style="width: 100%; margin-top: 0.4rem; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border);">
+          <option value="region_id" {% if current_filters.sort_by == 'region_id' or not current_filters.sort_by %}selected{% endif %}>ID</option>
+          <option value="region_name" {% if current_filters.sort_by == 'region_name' %}selected{% endif %}>Name</option>
+          <option value="continent" {% if current_filters.sort_by == 'continent' %}selected{% endif %}>Continent</option>
+          <option value="currency" {% if current_filters.sort_by == 'currency' %}selected{% endif %}>Currency</option>
+        </select>
+      </label>
+      <label>
+        <span class="eyebrow">Sort Order</span>
+        <select name="sort_order" style="width: 100%; margin-top: 0.4rem; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border);">
+          <option value="ASC" {% if current_filters.sort_order == 'ASC' or not current_filters.sort_order %}selected{% endif %}>Ascending (↑)</option>
+          <option value="DESC" {% if current_filters.sort_order == 'DESC' %}selected{% endif %}>Descending (↓)</option>
+        </select>
+      </label>
+      <div style="display: flex; gap: 0.5rem; align-items: flex-end;">
+        <button type="submit" class="btn btn-primary" style="align-self: flex-end">Filter</button>
+        <a href="{{ url_for('regions.regions_index') }}" class="btn btn-ghost" style="align-self: flex-end">Clear</a>
+      </div>
+    </div>
+  </form>
 
   <table>
     <thead>
       <tr>
-        <th>Name</th>
-        <th>Continent</th>
-        <th>Currency</th>
+        <th>
+          {% set next_sort_order = 'DESC' if current_filters.sort_by == 'region_name' and current_filters.sort_order == 'ASC' else 'ASC' %}
+          <a href="{{ url_for('regions.regions_index', 
+            continent=current_filters.continent if current_filters.continent else None,
+            sort_by='region_name',
+            sort_order=next_sort_order,
+            page=1) }}"
+            style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 0.25rem;">
+            Name
+            {% if current_filters.sort_by == 'region_name' %}
+              <span>{{ '↓' if current_filters.sort_order == 'DESC' else '↑' }}</span>
+            {% endif %}
+          </a>
+        </th>
+        <th>
+          {% set next_sort_order = 'DESC' if current_filters.sort_by == 'continent' and current_filters.sort_order == 'ASC' else 'ASC' %}
+          <a href="{{ url_for('regions.regions_index', 
+            continent=current_filters.continent if current_filters.continent else None,
+            sort_by='continent',
+            sort_order=next_sort_order,
+            page=1) }}"
+            style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 0.25rem;">
+            Continent
+            {% if current_filters.sort_by == 'continent' %}
+              <span>{{ '↓' if current_filters.sort_order == 'DESC' else '↑' }}</span>
+            {% endif %}
+          </a>
+        </th>
+        <th>
+          {% set next_sort_order = 'DESC' if current_filters.sort_by == 'currency' and current_filters.sort_order == 'ASC' else 'ASC' %}
+          <a href="{{ url_for('regions.regions_index', 
+            continent=current_filters.continent if current_filters.continent else None,
+            sort_by='currency',
+            sort_order=next_sort_order,
+            page=1) }}"
+            style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 0.25rem;">
+            Currency
+            {% if current_filters.sort_by == 'currency' %}
+              <span>{{ '↓' if current_filters.sort_order == 'DESC' else '↑' }}</span>
+            {% endif %}
+          </a>
+        </th>
       </tr>
     </thead>
     <tbody>
@@ -38,6 +115,7 @@
     style="
       display: flex;
       justify-content: space-between;
+      align-items: center;
       margin-top: 1rem;
       color: var(--muted);
     "
@@ -46,7 +124,11 @@
     <div style="display: flex; gap: 0.5rem; align-items: center">
       {% if current_page > 1 %}
       <a
-        href="{{ url_for('regions.regions_index', page=current_page - 1) }}"
+        href="{{ url_for('regions.regions_index', 
+          page=current_page - 1,
+          continent=current_filters.continent if current_filters.continent else None,
+          sort_by=current_filters.sort_by if current_filters.sort_by else None,
+          sort_order=current_filters.sort_order if current_filters.sort_order else None) }}"
         class="btn btn-ghost"
         style="padding: 0.4rem 0.8rem"
         >← Previous</a
@@ -55,7 +137,11 @@
       <span>Page {{ current_page }} / {{ total_pages }}</span>
       {% if current_page < total_pages %}
       <a
-        href="{{ url_for('regions.regions_index', page=current_page + 1) }}"
+        href="{{ url_for('regions.regions_index', 
+          page=current_page + 1,
+          continent=current_filters.continent if current_filters.continent else None,
+          sort_by=current_filters.sort_by if current_filters.sort_by else None,
+          sort_order=current_filters.sort_order if current_filters.sort_order else None) }}"
         class="btn btn-ghost"
         style="padding: 0.4rem 0.8rem"
         >Next →</a
@@ -65,4 +151,3 @@
   </div>
 </section>
 {% endblock %}
-

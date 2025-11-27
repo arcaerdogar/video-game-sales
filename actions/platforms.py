@@ -17,6 +17,10 @@ def handle_platform_action(form):
             manufacturer_id = form.get("manufacturer_id")
             release_year = form.get("release_year")
             generation = form.get("generation")
+            
+            manufacturer_id = int(manufacturer_id) if manufacturer_id else None
+            release_year = int(release_year) if release_year else None
+            generation = int(generation) if generation else None
 
             new_id = create_platform(
                 name,
@@ -32,12 +36,21 @@ def handle_platform_action(form):
             }
 
         case "UPDATE":
+            platform_id = int(platform_id) if platform_id else None
+            manufacturer_id = form.get("manufacturer_id")
+            release_year = form.get("release_year")
+            generation = form.get("generation")
+            
+            manufacturer_id = int(manufacturer_id) if manufacturer_id else None
+            release_year = int(release_year) if release_year else None
+            generation = int(generation) if generation else None
+            
             update_platform(
                 platform_id,
                 form.get("platform_name"),
-                form.get("manufacturer_id"),
-                form.get("release_year"),
-                form.get("generation"),
+                manufacturer_id,
+                release_year,
+                generation,
             )
 
             return {
@@ -47,6 +60,7 @@ def handle_platform_action(form):
             }
 
         case "DELETE":
+            platform_id = int(platform_id) if platform_id else None
             delete_platform(platform_id)
 
             return {

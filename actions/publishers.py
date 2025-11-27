@@ -17,6 +17,9 @@ def handle_publisher_action(form):
             headquarters_region_id = form.get("headquarters_region_id")
             founded_year = form.get("founded_year")
             website = form.get("website")
+            
+            headquarters_region_id = int(headquarters_region_id) if headquarters_region_id else None
+            founded_year = int(founded_year) if founded_year else None
 
             new_id = create_publisher(
                 name,
@@ -32,11 +35,18 @@ def handle_publisher_action(form):
             }
 
         case "UPDATE":
+            publisher_id = int(publisher_id) if publisher_id else None
+            headquarters_region_id = form.get("headquarters_region_id")
+            founded_year = form.get("founded_year")
+            
+            headquarters_region_id = int(headquarters_region_id) if headquarters_region_id else None
+            founded_year = int(founded_year) if founded_year else None
+            
             update_publisher(
                 publisher_id,
                 form.get("publisher_name"),
-                form.get("headquarters_region_id"),
-                form.get("founded_year"),
+                headquarters_region_id,
+                founded_year,
                 form.get("website"),
             )
 
@@ -47,6 +57,7 @@ def handle_publisher_action(form):
             }
 
         case "DELETE":
+            publisher_id = int(publisher_id) if publisher_id else None
             delete_publisher(publisher_id)
 
             return {

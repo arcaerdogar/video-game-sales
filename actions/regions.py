@@ -30,6 +30,7 @@ def handle_region_action(form):
             }
 
         case "UPDATE":
+            region_id = int(region_id) if region_id else None
             update_region(
                 region_id,
                 form.get("region_name"),
@@ -44,6 +45,7 @@ def handle_region_action(form):
             }
 
         case "DELETE":
+            region_id = int(region_id) if region_id else None
             delete_region(region_id)
 
             return {

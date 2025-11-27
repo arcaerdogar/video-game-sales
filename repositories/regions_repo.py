@@ -2,25 +2,63 @@ from config.db import get_db
 from models.Regions import Regions
 
 
-def get_regions_count():
+def get_regions_count(continent=None):
     db = get_db()
     cursor = db.cursor()
-    cursor.execute("SELECT COUNT(*) FROM regions;")
+    
+    query = "SELECT COUNT(*) FROM regions WHERE 1=1"
+    params = []
+    
+    if continent:
+        query += " AND continent = %s"
+        params.append(continent)
+    
+    cursor.execute(query, tuple(params))
     count = cursor.fetchone()[0]
     cursor.close()
     return count
 
 
-def get_all_regions(limit=50, offset=0):
+def get_all_regions(limit=50, offset=0, continent=None, sort_by='region_id', sort_order='ASC'):
     db = get_db()
     cursor = db.cursor()
-    cursor.execute(
-        "SELECT * FROM regions ORDER BY region_id LIMIT %s OFFSET %s;",
-        (limit, offset)
-    )
+    
+    # Valid sort columns
+    valid_sort_columns = {
+        'region_id': 'region_id',
+        'region_name': 'region_name',
+        'continent': 'continent',
+        'currency': 'currency'
+    }
+    
+    # Default to region_id if invalid
+    sort_column = valid_sort_columns.get(sort_by, 'region_id')
+    sort_order = 'DESC' if sort_order.upper() == 'DESC' else 'ASC'
+    
+    query = "SELECT * FROM regions WHERE 1=1"
+    params = []
+    
+    if continent:
+        query += " AND continent = %s"
+        params.append(continent)
+    
+    query += f" ORDER BY {sort_column} {sort_order}"
+    query += " LIMIT %s OFFSET %s"
+    params.extend([limit, offset])
+    
+    cursor.execute(query, tuple(params))
     rows = cursor.fetchall()
     cursor.close()
     return [Regions(*row) for row in rows]
+
+
+def get_distinct_continents():
+    db = get_db()
+    cursor = db.cursor()
+    cursor.execute("SELECT DISTINCT continent FROM regions ORDER BY continent;")
+    rows = cursor.fetchall()
+    cursor.close()
+    return [row[0] for row in rows if row[0]]
 
 
 def get_region_by_id(region_id):

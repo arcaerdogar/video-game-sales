@@ -8,16 +8,93 @@
       <h1 style="margin: 0.25rem 0">Publishers List</h1>
       <p class="muted">All game publishers.</p>
     </div>
-    <a class="btn btn-primary" href="/publishers/new">Add New Publisher</a>
+    <a class="btn btn-primary" href="{{ url_for('publishers.publishers_new') }}">Add New Publisher</a>
   </div>
+
+  <form method="GET" action="{{ url_for('publishers.publishers_index') }}" style="margin-bottom: 1rem">
+    <div class="grid">
+      <label>
+        <span class="eyebrow">Headquarters Region</span>
+        <select name="headquarters_region_id" style="width: 100%; margin-top: 0.4rem; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border);">
+          <option value="">All</option>
+          {% if regions %}
+            {% for region in regions %}
+              <option value="{{ region.region_id }}" {% if current_filters.headquarters_region_id == region.region_id %}selected{% endif %}>
+                {{ region.region_name }}
+              </option>
+            {% endfor %}
+          {% endif %}
+        </select>
+      </label>
+      <label>
+        <span class="eyebrow">Sort By</span>
+        <select name="sort_by" style="width: 100%; margin-top: 0.4rem; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border);">
+          <option value="publisher_id" {% if current_filters.sort_by == 'publisher_id' or not current_filters.sort_by %}selected{% endif %}>ID</option>
+          <option value="publisher_name" {% if current_filters.sort_by == 'publisher_name' %}selected{% endif %}>Name</option>
+          <option value="founded_year" {% if current_filters.sort_by == 'founded_year' %}selected{% endif %}>Founded Year</option>
+          <option value="headquarters_region_id" {% if current_filters.sort_by == 'headquarters_region_id' %}selected{% endif %}>Region ID</option>
+        </select>
+      </label>
+      <label>
+        <span class="eyebrow">Sort Order</span>
+        <select name="sort_order" style="width: 100%; margin-top: 0.4rem; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border);">
+          <option value="ASC" {% if current_filters.sort_order == 'ASC' or not current_filters.sort_order %}selected{% endif %}>Ascending (↑)</option>
+          <option value="DESC" {% if current_filters.sort_order == 'DESC' %}selected{% endif %}>Descending (↓)</option>
+        </select>
+      </label>
+      <div style="display: flex; gap: 0.5rem; align-items: flex-end;">
+        <button type="submit" class="btn btn-primary" style="align-self: flex-end">Filter</button>
+        <a href="{{ url_for('publishers.publishers_index') }}" class="btn btn-ghost" style="align-self: flex-end">Clear</a>
+      </div>
+    </div>
+  </form>
 
   <table>
     <thead>
       <tr>
-        <th>Name</th>
-        <th>Founded Year</th>
+        <th>
+          {% set next_sort_order = 'DESC' if current_filters.sort_by == 'publisher_name' and current_filters.sort_order == 'ASC' else 'ASC' %}
+          <a href="{{ url_for('publishers.publishers_index', 
+            headquarters_region_id=current_filters.headquarters_region_id if current_filters.headquarters_region_id else None,
+            sort_by='publisher_name',
+            sort_order=next_sort_order,
+            page=1) }}"
+            style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 0.25rem;">
+            Name
+            {% if current_filters.sort_by == 'publisher_name' %}
+              <span>{{ '↓' if current_filters.sort_order == 'DESC' else '↑' }}</span>
+            {% endif %}
+          </a>
+        </th>
+        <th>
+          {% set next_sort_order = 'DESC' if current_filters.sort_by == 'founded_year' and current_filters.sort_order == 'ASC' else 'ASC' %}
+          <a href="{{ url_for('publishers.publishers_index', 
+            headquarters_region_id=current_filters.headquarters_region_id if current_filters.headquarters_region_id else None,
+            sort_by='founded_year',
+            sort_order=next_sort_order,
+            page=1) }}"
+            style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 0.25rem;">
+            Founded Year
+            {% if current_filters.sort_by == 'founded_year' %}
+              <span>{{ '↓' if current_filters.sort_order == 'DESC' else '↑' }}</span>
+            {% endif %}
+          </a>
+        </th>
         <th>Website</th>
-        <th>Headquarters Region ID</th>
+        <th>
+          {% set next_sort_order = 'DESC' if current_filters.sort_by == 'headquarters_region_id' and current_filters.sort_order == 'ASC' else 'ASC' %}
+          <a href="{{ url_for('publishers.publishers_index', 
+            headquarters_region_id=current_filters.headquarters_region_id if current_filters.headquarters_region_id else None,
+            sort_by='headquarters_region_id',
+            sort_order=next_sort_order,
+            page=1) }}"
+            style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 0.25rem;">
+            Headquarters Region ID
+            {% if current_filters.sort_by == 'headquarters_region_id' %}
+              <span>{{ '↓' if current_filters.sort_order == 'DESC' else '↑' }}</span>
+            {% endif %}
+          </a>
+        </th>
       </tr>
     </thead>
     <tbody>
@@ -46,6 +123,7 @@
     style="
       display: flex;
       justify-content: space-between;
+      align-items: center;
       margin-top: 1rem;
       color: var(--muted);
     "
@@ -54,7 +132,11 @@
     <div style="display: flex; gap: 0.5rem; align-items: center">
       {% if current_page > 1 %}
       <a
-        href="{{ url_for('publishers.publishers_index', page=current_page - 1) }}"
+        href="{{ url_for('publishers.publishers_index', 
+          page=current_page - 1,
+          headquarters_region_id=current_filters.headquarters_region_id if current_filters.headquarters_region_id else None,
+          sort_by=current_filters.sort_by if current_filters.sort_by else None,
+          sort_order=current_filters.sort_order if current_filters.sort_order else None) }}"
         class="btn btn-ghost"
         style="padding: 0.4rem 0.8rem"
         >← Previous</a
@@ -63,7 +145,11 @@
       <span>Page {{ current_page }} / {{ total_pages }}</span>
       {% if current_page < total_pages %}
       <a
-        href="{{ url_for('publishers.publishers_index', page=current_page + 1) }}"
+        href="{{ url_for('publishers.publishers_index', 
+          page=current_page + 1,
+          headquarters_region_id=current_filters.headquarters_region_id if current_filters.headquarters_region_id else None,
+          sort_by=current_filters.sort_by if current_filters.sort_by else None,
+          sort_order=current_filters.sort_order if current_filters.sort_order else None) }}"
         class="btn btn-ghost"
         style="padding: 0.4rem 0.8rem"
         >Next →</a
@@ -73,4 +159,3 @@
   </div>
 </section>
 {% endblock %}
-

@@ -7,18 +7,137 @@
       <h1 style="margin: 0.25rem 0">Sales List</h1>
       <p class="muted">All game sales records.</p>
     </div>
-    <a class="btn btn-primary" href="/sales/new">Add New Sales</a>
+    <a class="btn btn-primary" href="{{ url_for('sales.sales_new') }}">Add New Sales</a>
   </div>
+
+  <form method="GET" action="{{ url_for('sales.sales_index') }}" style="margin-bottom: 1rem">
+    <div class="grid">
+      <label>
+        <span class="eyebrow">Game</span>
+        <select name="game_id" style="width: 100%; margin-top: 0.4rem; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border);">
+          <option value="">All</option>
+          {% if games %}
+            {% for game in games %}
+              <option value="{{ game.game_id }}" {% if current_filters.game_id == game.game_id %}selected{% endif %}>
+                {{ game.title }}
+              </option>
+            {% endfor %}
+          {% endif %}
+        </select>
+      </label>
+      <label>
+        <span class="eyebrow">Sort By</span>
+        <select name="sort_by" style="width: 100%; margin-top: 0.4rem; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border);">
+          <option value="sales_id" {% if current_filters.sort_by == 'sales_id' or not current_filters.sort_by %}selected{% endif %}>ID</option>
+          <option value="game_title" {% if current_filters.sort_by == 'game_title' %}selected{% endif %}>Game</option>
+          <option value="na_sales" {% if current_filters.sort_by == 'na_sales' %}selected{% endif %}>NA Sales</option>
+          <option value="eu_sales" {% if current_filters.sort_by == 'eu_sales' %}selected{% endif %}>EU Sales</option>
+          <option value="jp_sales" {% if current_filters.sort_by == 'jp_sales' %}selected{% endif %}>JP Sales</option>
+          <option value="other_sales" {% if current_filters.sort_by == 'other_sales' %}selected{% endif %}>Other Sales</option>
+          <option value="global_sales" {% if current_filters.sort_by == 'global_sales' %}selected{% endif %}>Global Sales</option>
+        </select>
+      </label>
+      <label>
+        <span class="eyebrow">Sort Order</span>
+        <select name="sort_order" style="width: 100%; margin-top: 0.4rem; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border);">
+          <option value="ASC" {% if current_filters.sort_order == 'ASC' or not current_filters.sort_order %}selected{% endif %}>Ascending (↑)</option>
+          <option value="DESC" {% if current_filters.sort_order == 'DESC' %}selected{% endif %}>Descending (↓)</option>
+        </select>
+      </label>
+      <div style="display: flex; gap: 0.5rem; align-items: flex-end;">
+        <button type="submit" class="btn btn-primary" style="align-self: flex-end">Filter</button>
+        <a href="{{ url_for('sales.sales_index') }}" class="btn btn-ghost" style="align-self: flex-end">Clear</a>
+      </div>
+    </div>
+  </form>
 
   <table>
     <thead>
       <tr>
-        <th>Game</th>
-        <th style="text-align: right">NA Sales (M)</th>
-        <th style="text-align: right">EU Sales (M)</th>
-        <th style="text-align: right">JP Sales (M)</th>
-        <th style="text-align: right">Other Sales (M)</th>
-        <th style="text-align: right">Global Sales (M)</th>
+        <th>
+          {% set next_sort_order = 'DESC' if current_filters.sort_by == 'game_title' and current_filters.sort_order == 'ASC' else 'ASC' %}
+          <a href="{{ url_for('sales.sales_index', 
+            game_id=current_filters.game_id if current_filters.game_id else None,
+            sort_by='game_title',
+            sort_order=next_sort_order,
+            page=1) }}"
+            style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 0.25rem;">
+            Game
+            {% if current_filters.sort_by == 'game_title' %}
+              <span>{{ '↓' if current_filters.sort_order == 'DESC' else '↑' }}</span>
+            {% endif %}
+          </a>
+        </th>
+        <th style="text-align: right">
+          {% set next_sort_order = 'DESC' if current_filters.sort_by == 'na_sales' and current_filters.sort_order == 'ASC' else 'ASC' %}
+          <a href="{{ url_for('sales.sales_index', 
+            game_id=current_filters.game_id if current_filters.game_id else None,
+            sort_by='na_sales',
+            sort_order=next_sort_order,
+            page=1) }}"
+            style="text-decoration: none; color: inherit; display: flex; align-items: center; justify-content: flex-end; gap: 0.25rem;">
+            NA Sales (M)
+            {% if current_filters.sort_by == 'na_sales' %}
+              <span>{{ '↓' if current_filters.sort_order == 'DESC' else '↑' }}</span>
+            {% endif %}
+          </a>
+        </th>
+        <th style="text-align: right">
+          {% set next_sort_order = 'DESC' if current_filters.sort_by == 'eu_sales' and current_filters.sort_order == 'ASC' else 'ASC' %}
+          <a href="{{ url_for('sales.sales_index', 
+            game_id=current_filters.game_id if current_filters.game_id else None,
+            sort_by='eu_sales',
+            sort_order=next_sort_order,
+            page=1) }}"
+            style="text-decoration: none; color: inherit; display: flex; align-items: center; justify-content: flex-end; gap: 0.25rem;">
+            EU Sales (M)
+            {% if current_filters.sort_by == 'eu_sales' %}
+              <span>{{ '↓' if current_filters.sort_order == 'DESC' else '↑' }}</span>
+            {% endif %}
+          </a>
+        </th>
+        <th style="text-align: right">
+          {% set next_sort_order = 'DESC' if current_filters.sort_by == 'jp_sales' and current_filters.sort_order == 'ASC' else 'ASC' %}
+          <a href="{{ url_for('sales.sales_index', 
+            game_id=current_filters.game_id if current_filters.game_id else None,
+            sort_by='jp_sales',
+            sort_order=next_sort_order,
+            page=1) }}"
+            style="text-decoration: none; color: inherit; display: flex; align-items: center; justify-content: flex-end; gap: 0.25rem;">
+            JP Sales (M)
+            {% if current_filters.sort_by == 'jp_sales' %}
+              <span>{{ '↓' if current_filters.sort_order == 'DESC' else '↑' }}</span>
+            {% endif %}
+          </a>
+        </th>
+        <th style="text-align: right">
+          {% set next_sort_order = 'DESC' if current_filters.sort_by == 'other_sales' and current_filters.sort_order == 'ASC' else 'ASC' %}
+          <a href="{{ url_for('sales.sales_index', 
+            game_id=current_filters.game_id if current_filters.game_id else None,
+            sort_by='other_sales',
+            sort_order=next_sort_order,
+            page=1) }}"
+            style="text-decoration: none; color: inherit; display: flex; align-items: center; justify-content: flex-end; gap: 0.25rem;">
+            Other Sales (M)
+            {% if current_filters.sort_by == 'other_sales' %}
+              <span>{{ '↓' if current_filters.sort_order == 'DESC' else '↑' }}</span>
+            {% endif %}
+          </a>
+        </th>
+        <th style="text-align: right">
+          {% set next_sort_order = 'DESC' if current_filters.sort_by == 'global_sales' and current_filters.sort_order == 'ASC' else 'ASC' %}
+          <a href="{{ url_for('sales.sales_index', 
+            game_id=current_filters.game_id if current_filters.game_id else None,
+            sort_by='global_sales',
+            sort_order=next_sort_order,
+            page=1) }}"
+            style="text-decoration: none; color: inherit; display: flex; align-items: center; justify-content: flex-end; gap: 0.25rem;">
+            Global Sales (M)
+            {% if current_filters.sort_by == 'global_sales' %}
+              <span>{{ '↓' if current_filters.sort_order == 'DESC' else '↑' }}</span>
+            {% endif %}
+          </a>
+        </th>
       </tr>
     </thead>
     <tbody>
@@ -56,6 +175,7 @@
     style="
       display: flex;
       justify-content: space-between;
+      align-items: center;
       margin-top: 1rem;
       color: var(--muted);
     "
@@ -64,7 +184,11 @@
     <div style="display: flex; gap: 0.5rem; align-items: center">
       {% if current_page > 1 %}
       <a
-        href="{{ url_for('sales.sales_index', page=current_page - 1) }}"
+        href="{{ url_for('sales.sales_index', 
+          page=current_page - 1,
+          game_id=current_filters.game_id if current_filters.game_id else None,
+          sort_by=current_filters.sort_by if current_filters.sort_by else None,
+          sort_order=current_filters.sort_order if current_filters.sort_order else None) }}"
         class="btn btn-ghost"
         style="padding: 0.4rem 0.8rem"
         >← Previous</a
@@ -73,7 +197,11 @@
       <span>Page {{ current_page }} / {{ total_pages }}</span>
       {% if current_page < total_pages %}
       <a
-        href="{{ url_for('sales.sales_index', page=current_page + 1) }}"
+        href="{{ url_for('sales.sales_index', 
+          page=current_page + 1,
+          game_id=current_filters.game_id if current_filters.game_id else None,
+          sort_by=current_filters.sort_by if current_filters.sort_by else None,
+          sort_order=current_filters.sort_order if current_filters.sort_order else None) }}"
         class="btn btn-ghost"
         style="padding: 0.4rem 0.8rem"
         >Next →</a

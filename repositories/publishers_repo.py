@@ -2,22 +2,51 @@ from config.db import get_db
 from models.Publishers import Publishers
 
 
-def get_publishers_count():
+def get_publishers_count(headquarters_region_id=None):
     db = get_db()
     cursor = db.cursor()
-    cursor.execute("SELECT COUNT(*) FROM publishers;")
+    
+    query = "SELECT COUNT(*) FROM publishers WHERE 1=1"
+    params = []
+    
+    if headquarters_region_id:
+        query += " AND headquarters_region_id = %s"
+        params.append(headquarters_region_id)
+    
+    cursor.execute(query, tuple(params))
     count = cursor.fetchone()[0]
     cursor.close()
     return count
 
 
-def get_all_publishers(limit=50, offset=0):
+def get_all_publishers(limit=50, offset=0, headquarters_region_id=None, sort_by='publisher_id', sort_order='ASC'):
     db = get_db()
     cursor = db.cursor()
-    cursor.execute(
-        "SELECT * FROM publishers ORDER BY publisher_id LIMIT %s OFFSET %s;",
-        (limit, offset)
-    )
+    
+    # Valid sort columns
+    valid_sort_columns = {
+        'publisher_id': 'publisher_id',
+        'publisher_name': 'publisher_name',
+        'founded_year': 'founded_year',
+        'headquarters_region_id': 'headquarters_region_id'
+    }
+    
+    # Default to publisher_id if invalid
+    sort_column = valid_sort_columns.get(sort_by, 'publisher_id')
+    sort_order = 'DESC' if sort_order.upper() == 'DESC' else 'ASC'
+    
+    query = "SELECT * FROM publishers WHERE 1=1"
+    params = []
+    
+    if headquarters_region_id:
+        query += " AND headquarters_region_id = %s"
+        params.append(headquarters_region_id)
+    
+    query += f" ORDER BY {sort_column} {sort_order}"
+    query += " LIMIT %s OFFSET %s"
+    params.extend([limit, offset])
+    
+    cursor.execute(query, tuple(params))
     rows = cursor.fetchall()
     cursor.close()
     return [Publishers(*row) for row in rows]

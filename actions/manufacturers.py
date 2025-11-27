@@ -17,6 +17,10 @@ def handle_manufacturer_action(form):
             headquarters_region_id = form.get("headquarters_region_id")
             founded_year = form.get("founded_year")
             num_employees = form.get("num_employees")
+            
+            headquarters_region_id = int(headquarters_region_id) if headquarters_region_id else None
+            founded_year = int(founded_year) if founded_year else None
+            num_employees = int(num_employees) if num_employees else None
 
             new_id = create_manufacturer(
                 name,
@@ -32,12 +36,21 @@ def handle_manufacturer_action(form):
             }
 
         case "UPDATE":
+            manufacturer_id = int(manufacturer_id) if manufacturer_id else None
+            headquarters_region_id = form.get("headquarters_region_id")
+            founded_year = form.get("founded_year")
+            num_employees = form.get("num_employees")
+            
+            headquarters_region_id = int(headquarters_region_id) if headquarters_region_id else None
+            founded_year = int(founded_year) if founded_year else None
+            num_employees = int(num_employees) if num_employees else None
+            
             update_manufacturer(
                 manufacturer_id,
                 form.get("manufacturer_name"),
-                form.get("headquarters_region_id"),
-                form.get("founded_year"),
-                form.get("num_employees"),
+                headquarters_region_id,
+                founded_year,
+                num_employees,
             )
 
             return {
@@ -47,6 +60,7 @@ def handle_manufacturer_action(form):
             }
 
         case "DELETE":
+            manufacturer_id = int(manufacturer_id) if manufacturer_id else None
             delete_manufacturer(manufacturer_id)
 
             return {

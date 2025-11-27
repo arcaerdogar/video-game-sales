@@ -2,20 +2,44 @@ from config.db import get_db
 from models.Sales import Sales
 
 
-def get_sales_count():
+def get_sales_count(game_id=None):
     db = get_db()
     cursor = db.cursor()
-    cursor.execute("SELECT COUNT(*) FROM sales;")
+    
+    query = "SELECT COUNT(*) FROM sales WHERE 1=1"
+    params = []
+    
+    if game_id:
+        query += " AND game_id = %s"
+        params.append(game_id)
+    
+    cursor.execute(query, tuple(params))
     count = cursor.fetchone()[0]
     cursor.close()
     return count
 
 
-def get_all_sales(limit=50, offset=0):
+def get_all_sales(limit=50, offset=0, game_id=None, sort_by='sales_id', sort_order='ASC'):
     db = get_db()
     cursor = db.cursor()
-    cursor.execute(
-        """
+    
+    # Valid sort columns
+    valid_sort_columns = {
+        'sales_id': 's.sales_id',
+        'game_id': 's.game_id',
+        'na_sales': 's.na_sales',
+        'eu_sales': 's.eu_sales',
+        'jp_sales': 's.jp_sales',
+        'other_sales': 's.other_sales',
+        'global_sales': 's.global_sales',
+        'game_title': 'g.title'
+    }
+    
+    # Default to sales_id if invalid
+    sort_column = valid_sort_columns.get(sort_by, 's.sales_id')
+    sort_order = 'DESC' if sort_order.upper() == 'DESC' else 'ASC'
+    
+    query = """
         SELECT 
             s.sales_id,
             s.game_id,
@@ -27,11 +51,19 @@ def get_all_sales(limit=50, offset=0):
             g.title as game_title
         FROM sales s
         LEFT JOIN games g ON s.game_id = g.game_id
-        ORDER BY s.sales_id
-        LIMIT %s OFFSET %s;
-        """,
-        (limit, offset)
-    )
+        WHERE 1=1
+    """
+    params = []
+    
+    if game_id:
+        query += " AND s.game_id = %s"
+        params.append(game_id)
+    
+    query += f" ORDER BY {sort_column} {sort_order}"
+    query += " LIMIT %s OFFSET %s"
+    params.extend([limit, offset])
+    
+    cursor.execute(query, tuple(params))
     rows = cursor.fetchall()
     cursor.close()
     

@@ -9,7 +9,7 @@
       <p class="muted">Game console platform</p>
     </div>
     <div style="display: flex; gap: 0.75rem; flex-wrap: wrap">
-      <a class="btn btn-ghost" href="/platforms/edit?id={{ platform.platform_id }}">Edit</a>
+      <a class="btn btn-ghost" href="{{ url_for('platforms.platforms_edit', id=platform.platform_id) }}">Edit</a>
     </div>
   </div>
 

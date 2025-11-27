@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Platform Düzenle • Video Game Sales{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <p class="eyebrow">Yönetim</p>
+        <h1 style="margin: 0.25rem 0;">Platform Düzenle</h1>
+        <p class="muted">Platform bilgilerini düzenleyin veya silin.</p>
+      </div>
+      <a class="btn btn-ghost" href="{{ url_for('platforms.platforms_index') }}">← Listeye dön</a>
+    </div>
+
+    {% if platform %}
+    <form method="POST" action="{{ url_for('platforms.platforms_action_handler') }}" style="margin-top: 1.5rem;">
+      <input type="hidden" name="action" value="UPDATE">
+      <input type="hidden" name="id" value="{{ platform.platform_id }}">
+
+      <div class="grid">
+        <label>
+          <span class="eyebrow">Platform Adı *</span>
+          <input type="text" name="platform_name" value="{{ platform.platform_name }}" placeholder="Platform Name" required style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
+        </label>
+        <label>
+          <span class="eyebrow">Üretici</span>
+          <select name="manufacturer_id" style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);">
+            <option value="">Üretici Seçin</option>
+            {% if manufacturers %}
+              {% for manufacturer in manufacturers %}
+                <option value="{{ manufacturer.manufacturer_id }}" {% if platform.manufacturer_id == manufacturer.manufacturer_id %}selected{% endif %}>{{ manufacturer.manufacturer_name }}</option>
+              {% endfor %}
+            {% endif %}
+          </select>
+        </label>
+        <label>
+          <span class="eyebrow">Çıkış Yılı</span>
+          <input type="number" name="release_year" value="{{ platform.release_year if platform.release_year else '' }}" placeholder="2017" min="1970" max="2030" style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
+        </label>
+        <label>
+          <span class="eyebrow">Nesil</span>
+          <input type="number" name="generation" value="{{ platform.generation if platform.generation else '' }}" placeholder="8" min="1" max="20" style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
+        </label>
+      </div>
+
+      <div style="display:flex; gap:0.75rem; margin-top:1.5rem; align-items:center; flex-wrap:wrap;">
+        <button class="btn btn-primary" type="submit">Güncelle</button>
+        <a class="btn btn-ghost" href="{{ url_for('platforms.platforms_index') }}" style="text-decoration:none;">İptal</a>
+      </div>
+    </form>
+
+    <form method="POST" action="{{ url_for('platforms.platforms_action_handler') }}" style="display: inline; margin-top: 1rem;" onsubmit="return confirm('Bu platformu silmek istediğinizden emin misiniz?');">
+      <input type="hidden" name="action" value="DELETE">
+      <input type="hidden" name="id" value="{{ platform.platform_id }}">
+      <button class="btn btn-primary" type="submit" style="background: #e11d48; border: none; cursor: pointer;">Sil</button>
+    </form>
+    {% else %}
+    <div style="margin-top: 1.5rem; padding: 1rem; background: #fef2f2; border: 1px solid #fecaca; border-radius: 12px;">
+      <p style="color: #991b1b; margin: 0;">Platform bulunamadı.</p>
+    </div>
+    {% endif %}
+  </section>
+{% endblock %}
+

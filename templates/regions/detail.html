@@ -9,7 +9,7 @@
       <p class="muted">Region information</p>
     </div>
     <div style="display: flex; gap: 0.75rem; flex-wrap: wrap">
-      <a class="btn btn-ghost" href="/regions/edit?id={{ region.region_id }}">Edit</a>
+      <a class="btn btn-ghost" href="{{ url_for('regions.regions_edit', id=region.region_id) }}">Edit</a>
     </div>
   </div>
 

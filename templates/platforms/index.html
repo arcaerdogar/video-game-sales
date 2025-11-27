@@ -8,16 +8,124 @@
       <h1 style="margin: 0.25rem 0">Platforms List</h1>
       <p class="muted">All game console platforms.</p>
     </div>
-    <a class="btn btn-primary" href="/platforms/new">Add New Platform</a>
+    <a class="btn btn-primary" href="{{ url_for('platforms.platforms_new') }}">Add New Platform</a>
   </div>
+
+  <form method="GET" action="{{ url_for('platforms.platforms_index') }}" style="margin-bottom: 1rem">
+    <div class="grid">
+      <label>
+        <span class="eyebrow">Manufacturer</span>
+        <select name="manufacturer_id" style="width: 100%; margin-top: 0.4rem; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border);">
+          <option value="">All</option>
+          {% if manufacturers %}
+            {% for manufacturer in manufacturers %}
+              <option value="{{ manufacturer.manufacturer_id }}" {% if current_filters.manufacturer_id == manufacturer.manufacturer_id %}selected{% endif %}>
+                {{ manufacturer.manufacturer_name }}
+              </option>
+            {% endfor %}
+          {% endif %}
+        </select>
+      </label>
+      <label>
+        <span class="eyebrow">Generation</span>
+        <select name="generation" style="width: 100%; margin-top: 0.4rem; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border);">
+          <option value="">All</option>
+          {% if generations %}
+            {% for g in generations %}
+              <option value="{{ g }}" {% if current_filters.generation == g %}selected{% endif %}>
+                {{ g }}
+              </option>
+            {% endfor %}
+          {% endif %}
+        </select>
+      </label>
+      <label>
+        <span class="eyebrow">Sort By</span>
+        <select name="sort_by" style="width: 100%; margin-top: 0.4rem; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border);">
+          <option value="platform_id" {% if current_filters.sort_by == 'platform_id' or not current_filters.sort_by %}selected{% endif %}>ID</option>
+          <option value="platform_name" {% if current_filters.sort_by == 'platform_name' %}selected{% endif %}>Name</option>
+          <option value="release_year" {% if current_filters.sort_by == 'release_year' %}selected{% endif %}>Release Year</option>
+          <option value="generation" {% if current_filters.sort_by == 'generation' %}selected{% endif %}>Generation</option>
+          <option value="manufacturer_id" {% if current_filters.sort_by == 'manufacturer_id' %}selected{% endif %}>Manufacturer ID</option>
+        </select>
+      </label>
+      <label>
+        <span class="eyebrow">Sort Order</span>
+        <select name="sort_order" style="width: 100%; margin-top: 0.4rem; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border);">
+          <option value="ASC" {% if current_filters.sort_order == 'ASC' or not current_filters.sort_order %}selected{% endif %}>Ascending (↑)</option>
+          <option value="DESC" {% if current_filters.sort_order == 'DESC' %}selected{% endif %}>Descending (↓)</option>
+        </select>
+      </label>
+      <div style="display: flex; gap: 0.5rem; align-items: flex-end;">
+        <button type="submit" class="btn btn-primary" style="align-self: flex-end">Filter</button>
+        <a href="{{ url_for('platforms.platforms_index') }}" class="btn btn-ghost" style="align-self: flex-end">Clear</a>
+      </div>
+    </div>
+  </form>
 
   <table>
     <thead>
       <tr>
-        <th>Name</th>
-        <th>Release Year</th>
-        <th>Generation</th>
-        <th>Manufacturer ID</th>
+        <th>
+          {% set next_sort_order = 'DESC' if current_filters.sort_by == 'platform_name' and current_filters.sort_order == 'ASC' else 'ASC' %}
+          <a href="{{ url_for('platforms.platforms_index', 
+            manufacturer_id=current_filters.manufacturer_id if current_filters.manufacturer_id else None,
+            generation=current_filters.generation if current_filters.generation else None,
+            sort_by='platform_name',
+            sort_order=next_sort_order,
+            page=1) }}"
+            style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 0.25rem;">
+            Name
+            {% if current_filters.sort_by == 'platform_name' %}
+              <span>{{ '↓' if current_filters.sort_order == 'DESC' else '↑' }}</span>
+            {% endif %}
+          </a>
+        </th>
+        <th>
+          {% set next_sort_order = 'DESC' if current_filters.sort_by == 'release_year' and current_filters.sort_order == 'ASC' else 'ASC' %}
+          <a href="{{ url_for('platforms.platforms_index', 
+            manufacturer_id=current_filters.manufacturer_id if current_filters.manufacturer_id else None,
+            generation=current_filters.generation if current_filters.generation else None,
+            sort_by='release_year',
+            sort_order=next_sort_order,
+            page=1) }}"
+            style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 0.25rem;">
+            Release Year
+            {% if current_filters.sort_by == 'release_year' %}
+              <span>{{ '↓' if current_filters.sort_order == 'DESC' else '↑' }}</span>
+            {% endif %}
+          </a>
+        </th>
+        <th>
+          {% set next_sort_order = 'DESC' if current_filters.sort_by == 'generation' and current_filters.sort_order == 'ASC' else 'ASC' %}
+          <a href="{{ url_for('platforms.platforms_index', 
+            manufacturer_id=current_filters.manufacturer_id if current_filters.manufacturer_id else None,
+            generation=current_filters.generation if current_filters.generation else None,
+            sort_by='generation',
+            sort_order=next_sort_order,
+            page=1) }}"
+            style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 0.25rem;">
+            Generation
+            {% if current_filters.sort_by == 'generation' %}
+              <span>{{ '↓' if current_filters.sort_order == 'DESC' else '↑' }}</span>
+            {% endif %}
+          </a>
+        </th>
+        <th>
+          {% set next_sort_order = 'DESC' if current_filters.sort_by == 'manufacturer_id' and current_filters.sort_order == 'ASC' else 'ASC' %}
+          <a href="{{ url_for('platforms.platforms_index', 
+            manufacturer_id=current_filters.manufacturer_id if current_filters.manufacturer_id else None,
+            generation=current_filters.generation if current_filters.generation else None,
+            sort_by='manufacturer_id',
+            sort_order=next_sort_order,
+            page=1) }}"
+            style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 0.25rem;">
+            Manufacturer ID
+            {% if current_filters.sort_by == 'manufacturer_id' %}
+              <span>{{ '↓' if current_filters.sort_order == 'DESC' else '↑' }}</span>
+            {% endif %}
+          </a>
+        </th>
       </tr>
     </thead>
     <tbody>
@@ -40,6 +148,7 @@
     style="
       display: flex;
       justify-content: space-between;
+      align-items: center;
       margin-top: 1rem;
       color: var(--muted);
     "
@@ -48,7 +157,12 @@
     <div style="display: flex; gap: 0.5rem; align-items: center">
       {% if current_page > 1 %}
       <a
-        href="{{ url_for('platforms.platforms_index', page=current_page - 1) }}"
+        href="{{ url_for('platforms.platforms_index', 
+          page=current_page - 1,
+          manufacturer_id=current_filters.manufacturer_id if current_filters.manufacturer_id else None,
+          generation=current_filters.generation if current_filters.generation else None,
+          sort_by=current_filters.sort_by if current_filters.sort_by else None,
+          sort_order=current_filters.sort_order if current_filters.sort_order else None) }}"
         class="btn btn-ghost"
         style="padding: 0.4rem 0.8rem"
         >← Previous</a
@@ -57,7 +171,12 @@
       <span>Page {{ current_page }} / {{ total_pages }}</span>
       {% if current_page < total_pages %}
       <a
-        href="{{ url_for('platforms.platforms_index', page=current_page + 1) }}"
+        href="{{ url_for('platforms.platforms_index', 
+          page=current_page + 1,
+          manufacturer_id=current_filters.manufacturer_id if current_filters.manufacturer_id else None,
+          generation=current_filters.generation if current_filters.generation else None,
+          sort_by=current_filters.sort_by if current_filters.sort_by else None,
+          sort_order=current_filters.sort_order if current_filters.sort_order else None) }}"
         class="btn btn-ghost"
         style="padding: 0.4rem 0.8rem"
         >Next →</a
@@ -67,4 +186,3 @@
   </div>
 </section>
 {% endblock %}
-

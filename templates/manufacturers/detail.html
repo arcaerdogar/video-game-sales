@@ -9,7 +9,7 @@
       <p class="muted">Game console manufacturer</p>
     </div>
     <div style="display: flex; gap: 0.75rem; flex-wrap: wrap">
-      <a class="btn btn-ghost" href="/manufacturers/edit?id={{ manufacturer.manufacturer_id }}">Edit</a>
+      <a class="btn btn-ghost" href="{{ url_for('manufacturers.manufacturers_edit', id=manufacturer.manufacturer_id) }}">Edit</a>
     </div>
   </div>
 

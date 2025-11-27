@@ -9,7 +9,7 @@
       <p class="muted">Game sales data</p>
     </div>
     <div style="display: flex; gap: 0.75rem; flex-wrap: wrap">
-      <a class="btn btn-ghost" href="/sales/edit?id={{ sales.sales_id }}">Edit</a>
+      <a class="btn btn-ghost" href="{{ url_for('sales.sales_edit', id=sales.sales_id) }}">Edit</a>
     </div>
   </div>
 

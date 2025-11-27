@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Yeni Satış Kaydı Ekle • Video Game Sales{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <p class="eyebrow">Yönetim</p>
+        <h1 style="margin: 0.25rem 0;">Yeni Satış Kaydı Ekle</h1>
+        <p class="muted">Tüm alanları doldurup kaydedin.</p>
+      </div>
+      <a class="btn btn-ghost" href="{{ url_for('sales.sales_index') }}">← Listeye dön</a>
+    </div>
+
+    <form method="POST" action="{{ url_for('sales.sales_action_handler') }}" style="margin-top: 1.5rem;">
+      <input type="hidden" name="action" value="CREATE">
+
+      <div class="grid">
+        <label>
+          <span class="eyebrow">Oyun *</span>
+          <select name="game_id" required style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);">
+            <option value="">Oyun Seçin</option>
+            {% if games %}
+              {% for game in games %}
+                <option value="{{ game.game_id }}">{{ game.title }}</option>
+              {% endfor %}
+            {% endif %}
+          </select>
+        </label>
+      </div>
+
+      <h2 style="margin: 1.5rem 0 0.5rem;">Satışlar (Milyon)</h2>
+      <div class="grid">
+        <label>
+          <span class="eyebrow">NA Satış</span>
+          <input type="number" name="na_sales" step="0.01" value="0.00" placeholder="0.00" min="0" style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
+        </label>
+        <label>
+          <span class="eyebrow">EU Satış</span>
+          <input type="number" name="eu_sales" step="0.01" value="0.00" placeholder="0.00" min="0" style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
+        </label>
+        <label>
+          <span class="eyebrow">JP Satış</span>
+          <input type="number" name="jp_sales" step="0.01" value="0.00" placeholder="0.00" min="0" style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
+        </label>
+        <label>
+          <span class="eyebrow">Other Satış</span>
+          <input type="number" name="other_sales" step="0.01" value="0.00" placeholder="0.00" min="0" style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
+        </label>
+      </div>
+      <p class="muted" style="margin-top: 0.5rem; font-size: 0.9rem;">Global Sales otomatik olarak hesaplanacaktır.</p>
+
+      <div style="display:flex; gap:0.75rem; margin-top:1.5rem; flex-wrap:wrap; align-items:center;">
+        <button class="btn btn-primary" type="submit">Kaydet</button>
+        <a class="btn btn-ghost" href="{{ url_for('sales.sales_index') }}" style="text-decoration:none;">İptal</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}
+

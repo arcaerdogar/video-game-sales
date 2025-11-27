@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Yayıncı Düzenle • Video Game Sales{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <p class="eyebrow">Yönetim</p>
+        <h1 style="margin: 0.25rem 0;">Yayıncı Düzenle</h1>
+        <p class="muted">Yayıncı bilgilerini düzenleyin veya silin.</p>
+      </div>
+      <a class="btn btn-ghost" href="{{ url_for('publishers.publishers_index') }}">← Listeye dön</a>
+    </div>
+
+    {% if publisher %}
+    <form method="POST" action="{{ url_for('publishers.publishers_action_handler') }}" style="margin-top: 1.5rem;">
+      <input type="hidden" name="action" value="UPDATE">
+      <input type="hidden" name="id" value="{{ publisher.publisher_id }}">
+
+      <div class="grid">
+        <label>
+          <span class="eyebrow">Yayıncı Adı *</span>
+          <input type="text" name="publisher_name" value="{{ publisher.publisher_name }}" placeholder="Publisher Name" required style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
+        </label>
+        <label>
+          <span class="eyebrow">Merkez Bölgesi</span>
+          <select name="headquarters_region_id" style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);">
+            <option value="">Bölge Seçin</option>
+            {% if regions %}
+              {% for region in regions %}
+                <option value="{{ region.region_id }}" {% if publisher.headquarters_region_id == region.region_id %}selected{% endif %}>{{ region.region_name }}</option>
+              {% endfor %}
+            {% endif %}
+          </select>
+        </label>
+        <label>
+          <span class="eyebrow">Kuruluş Yılı</span>
+          <input type="number" name="founded_year" value="{{ publisher.founded_year if publisher.founded_year else '' }}" placeholder="1985" min="1800" max="2030" style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
+        </label>
+        <label>
+          <span class="eyebrow">Website</span>
+          <input type="url" name="website" value="{{ publisher.website if publisher.website else '' }}" placeholder="https://example.com" style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
+        </label>
+      </div>
+
+      <div style="display:flex; gap:0.75rem; margin-top:1.5rem; align-items:center; flex-wrap:wrap;">
+        <button class="btn btn-primary" type="submit">Güncelle</button>
+        <a class="btn btn-ghost" href="{{ url_for('publishers.publishers_index') }}" style="text-decoration:none;">İptal</a>
+      </div>
+    </form>
+
+    <form method="POST" action="{{ url_for('publishers.publishers_action_handler') }}" style="display: inline; margin-top: 1rem;" onsubmit="return confirm('Bu yayıncıyı silmek istediğinizden emin misiniz?');">
+      <input type="hidden" name="action" value="DELETE">
+      <input type="hidden" name="id" value="{{ publisher.publisher_id }}">
+      <button class="btn btn-primary" type="submit" style="background: #e11d48; border: none; cursor: pointer;">Sil</button>
+    </form>
+    {% else %}
+    <div style="margin-top: 1.5rem; padding: 1rem; background: #fef2f2; border: 1px solid #fecaca; border-radius: 12px;">
+      <p style="color: #991b1b; margin: 0;">Yayıncı bulunamadı.</p>
+    </div>
+    {% endif %}
+  </section>
+{% endblock %}
+
