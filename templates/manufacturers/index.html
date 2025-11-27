@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Video Game Sales • Manufacturers{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <p class="eyebrow">Catalog</p>
+      <h1 style="margin: 0.25rem 0">Manufacturers List</h1>
+      <p class="muted">All game console manufacturers.</p>
+    </div>
+    <a class="btn btn-primary" href="/manufacturers/new">Add New Manufacturer</a>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Founded Year</th>
+        <th>Number of Employees</th>
+        <th>Headquarters Region</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for manufacturer in manufacturers %}
+      <tr>
+        <td>
+          <a href="{{ url_for('manufacturers.manufacturers_show', id=manufacturer.manufacturer_id) }}"
+            >{{ manufacturer.manufacturer_name }}</a
+          >
+        </td>
+        <td>{{ manufacturer.founded_year if manufacturer.founded_year else 'N/A' }}</td>
+        <td>{{ manufacturer.num_employees if manufacturer.num_employees else 'N/A' }}</td>
+        <td>{{ manufacturer.headquarters_region_id if manufacturer.headquarters_region_id else 'N/A' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div
+    style="
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1rem;
+      color: var(--muted);
+    "
+  >
+    <span>Total {{ total_count }} records</span>
+    <div style="display: flex; gap: 0.5rem; align-items: center">
+      {% if current_page > 1 %}
+      <a
+        href="{{ url_for('manufacturers.manufacturers_index', page=current_page - 1) }}"
+        class="btn btn-ghost"
+        style="padding: 0.4rem 0.8rem"
+        >← Previous</a
+      >
+      {% endif %}
+      <span>Page {{ current_page }} / {{ total_pages }}</span>
+      {% if current_page < total_pages %}
+      <a
+        href="{{ url_for('manufacturers.manufacturers_index', page=current_page + 1) }}"
+        class="btn btn-ghost"
+        style="padding: 0.4rem 0.8rem"
+        >Next →</a
+      >
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+

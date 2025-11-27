@@ -8,6 +8,13 @@ from routes.platforms import platforms_bp
 from routes.publishers import publishers_bp
 from routes.regions import regions_bp
 from routes.sales import sales_bp
+from repositories.stats_repo import (
+    get_total_games_count,
+    get_total_global_sales,
+    get_top_platform_by_sales,
+    get_top_games_by_sales,
+    get_platform_sales_percentage
+)
 
 
 app = Flask(__name__)
@@ -37,44 +44,27 @@ def health_check():
 
 @app.route("/", methods=["GET"])
 def home_page():
+    total_games = get_total_games_count()
+    total_sales = get_total_global_sales()
+    top_platform = get_top_platform_by_sales()
+    top_games = get_top_games_by_sales(5)
+    platform_percentage = get_platform_sales_percentage()
+    
     return (
         render_template(
             "home_page.html",
             day=datetime.today().strftime("%A"),
             active_page="home",
+            total_games=total_games,
+            total_sales=total_sales,
+            top_platform=top_platform,
+            top_games=top_games,
+            platform_percentage=platform_percentage,
         ),
         200,
     )
 
 
-# Geçici route - Yeni oyun ekleme sayfası
-@app.route("/games/new", methods=["GET"])
-def games_new():
-    return render_template("games/game_form.html", active_page="games"), 200
-
-
-# Geçici route - Oyun düzenleme sayfası
-@app.route("/games/edit", methods=["GET"])
-def games_edit():
-    from repositories.game_repo import get_game_with_details_by_id
-    from repositories.platform_repo import get_all_platforms
-    from repositories.publishers_repo import get_all_publishers
-    
-    game_id = request.args.get("id")
-    game = None
-    if game_id:
-        try:
-            game = get_game_with_details_by_id(int(game_id))
-        except (ValueError, TypeError):
-            pass
-    
-    platforms = get_all_platforms()
-    publishers = get_all_publishers()
-    
-    return render_template("games/game_edit.html", game=game, platforms=platforms, publishers=publishers, active_page="games"), 200
-
-
-# Register blueprints
 app.register_blueprint(games_bp)
 app.register_blueprint(manufacturers_bp)
 app.register_blueprint(platforms_bp)

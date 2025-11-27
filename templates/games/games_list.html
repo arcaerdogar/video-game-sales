@@ -3,45 +3,45 @@
 <section class="panel">
   <div class="panel-header">
     <div>
-      <p class="eyebrow">Katalog</p>
-      <h1 style="margin: 0.25rem 0">Oyun Listesi</h1>
-      <p class="muted">Platform ve türe göre filtrelenmiş tablo için taslak.</p>
+      <p class="eyebrow">Catalog</p>
+      <h1 style="margin: 0.25rem 0">Games List</h1>
+      <p class="muted">Filtered table by platform and genre.</p>
     </div>
-    <a class="btn btn-primary" href="/games/new">Yeni Oyun Ekle</a>
+    <a class="btn btn-primary" href="/games/new">Add New Game</a>
   </div>
 
   <div class="grid" style="margin-bottom: 1rem">
     <label>
       <span class="eyebrow">Platform</span>
       <select style="width: 100%; margin-top: 0.4rem">
-        <option>Hepsi</option>
+        <option>All</option>
         <option>Wii</option>
         <option>PS3</option>
         <option>Switch</option>
       </select>
     </label>
     <label>
-      <span class="eyebrow">Tür</span>
+      <span class="eyebrow">Genre</span>
       <select style="width: 100%; margin-top: 0.4rem">
-        <option>Hepsi</option>
+        <option>All</option>
         <option>Sports</option>
         <option>Action</option>
         <option>Racing</option>
         <option>Shooter</option>
       </select>
     </label>
-    <button class="btn btn-ghost" style="align-self: flex-end">Filtrele</button>
+    <button class="btn btn-ghost" style="align-self: flex-end">Filter</button>
   </div>
 
   <table>
     <thead>
       <tr>
-        <th>İsim</th>
+        <th>Name</th>
         <th>Platform</th>
-        <th>Yıl</th>
-        <th>Tür</th>
-        <th>Yayıncı</th>
-        <th style="text-align: right">Global Satış (M)</th>
+        <th>Year</th>
+        <th>Genre</th>
+        <th>Publisher</th>
+        <th style="text-align: right">Global Sales (M)</th>
       </tr>
     </thead>
     <tbody>
@@ -68,12 +68,31 @@
     style="
       display: flex;
       justify-content: space-between;
+      align-items: center;
       margin-top: 1rem;
       color: var(--muted);
     "
   >
-    <span>Toplam {{ games|length }} kayıt</span>
-    <span>Sayfa 1 / 1</span>
+    <span>Total {{ total_count }} records</span>
+    <div style="display: flex; gap: 0.5rem; align-items: center">
+      {% if current_page > 1 %}
+      <a
+        href="{{ url_for('games.games_index', page=current_page - 1) }}"
+        class="btn btn-ghost"
+        style="padding: 0.4rem 0.8rem"
+        >← Previous</a
+      >
+      {% endif %}
+      <span>Page {{ current_page }} / {{ total_pages }}</span>
+      {% if current_page < total_pages %}
+      <a
+        href="{{ url_for('games.games_index', page=current_page + 1) }}"
+        class="btn btn-ghost"
+        style="padding: 0.4rem 0.8rem"
+        >Next →</a
+      >
+      {% endif %}
+    </div>
   </div>
 </section>
 {% endblock %}

@@ -3,7 +3,7 @@ endblock %} {% block content %}
 <section class="panel">
   <div class="panel-header">
     <div>
-      <p class="eyebrow">Oyun Detayı</p>
+      <p class="eyebrow">Game Details</p>
       <h1 style="margin: 0.25rem 0">{{ game.title }}</h1>
       <p class="muted">
         {{ game.genre }} • {{ game.platform_name }} • {{ game.release_year if
@@ -11,26 +11,156 @@ endblock %} {% block content %}
       </p>
     </div>
     <div style="display: flex; gap: 0.75rem; flex-wrap: wrap">
-      <a class="btn btn-ghost" href="/games/edit?id={{ game.game_id }}">Düzenle</a>
+      <a class="btn btn-ghost" href="/games/edit?id={{ game.game_id }}">Edit</a>
     </div>
   </div>
 
   <div class="grid" style="margin-top: 1.5rem">
     <article class="metric-card">
-      <p class="eyebrow">Platform</p>
-      <p class="value" style="font-size: 1.35rem">{{ game.platform_name }}</p>
+      <p class="eyebrow">Genre</p>
+      <p class="value" style="font-size: 1.35rem">{{ game.genre }}</p>
     </article>
     <article class="metric-card">
-      <p class="eyebrow">Yayıncı</p>
-      <p class="value" style="font-size: 1.35rem">{{ game.publisher_name }}</p>
+      <p class="eyebrow">Release Year</p>
+      <p class="value" style="font-size: 1.35rem">
+        {{ game.release_year if game.release_year else 'N/A' }}
+      </p>
     </article>
     <article class="metric-card">
-      <p class="eyebrow">Global Satış</p>
-      <p class="value">{{ "%.1f"|format(game.global_sales) }}</p>
+      <p class="eyebrow">Global Sales</p>
+      <p class="value">{{ "%.1f"|format(game.global_sales) }}M</p>
     </article>
   </div>
 
-  <h2 style="margin-top: 2rem">Bölgesel Satışlar</h2>
+  <h2 style="margin-top: 2rem">Platform Information</h2>
+  <section class="panel" style="margin-top: 1rem">
+    <div class="grid">
+      <article class="metric-card">
+        <p class="eyebrow">Platform</p>
+        <p class="value" style="font-size: 1.2rem">
+          {% if game.platform_id_full %}
+          <a
+            href="{{ url_for('platforms.platforms_show', id=game.platform_id_full) }}"
+            style="color: inherit; text-decoration: none"
+          >
+            {{ game.platform_name }}
+          </a>
+          {% else %} {{ game.platform_name }} {% endif %}
+        </p>
+        {% if game.platform_release_year %}
+        <p class="muted" style="margin-top: 0.25rem">
+          Released: {{ game.platform_release_year }}
+        </p>
+        {% endif %} {% if game.platform_generation %}
+        <p class="muted" style="margin-top: 0.25rem">
+          Generation: {{ game.platform_generation }}
+        </p>
+        {% endif %}
+      </article>
+      {% if game.manufacturer_name and game.manufacturer_name != 'N/A' %}
+      <article class="metric-card">
+        <p class="eyebrow">Manufacturer</p>
+        <p class="value" style="font-size: 1.2rem">
+          {% if game.manufacturer_id %}
+          <a
+            href="{{ url_for('manufacturers.manufacturers_show', id=game.manufacturer_id) }}"
+            style="color: inherit; text-decoration: none"
+          >
+            {{ game.manufacturer_name }}
+          </a>
+          {% else %} {{ game.manufacturer_name }} {% endif %}
+        </p>
+        {% if game.manufacturer_founded_year %}
+        <p class="muted" style="margin-top: 0.25rem">
+          Founded: {{ game.manufacturer_founded_year }}
+        </p>
+        {% endif %} {% if game.manufacturer_num_employees %}
+        <p class="muted" style="margin-top: 0.25rem">
+          Employees: {{ game.manufacturer_num_employees }}
+        </p>
+        {% endif %}
+      </article>
+      {% if game.manufacturer_region_name and game.manufacturer_region_name !=
+      'N/A' %}
+      <article class="metric-card">
+        <p class="eyebrow">Manufacturer Region</p>
+        <p class="value" style="font-size: 1.2rem">
+          {% if game.manufacturer_region_id_full %}
+          <a
+            href="{{ url_for('regions.regions_show', id=game.manufacturer_region_id_full) }}"
+            style="color: inherit; text-decoration: none"
+          >
+            {{ game.manufacturer_region_name }}
+          </a>
+          {% else %} {{ game.manufacturer_region_name }} {% endif %}
+        </p>
+        <p class="muted" style="margin-top: 0.25rem">
+          {{ game.manufacturer_region_continent }}
+        </p>
+        <p class="muted" style="margin-top: 0.25rem">
+          Currency: {{ game.manufacturer_region_currency }}
+        </p>
+      </article>
+      {% endif %} {% endif %}
+    </div>
+  </section>
+
+  <h2 style="margin-top: 2rem">Publisher Information</h2>
+  <section class="panel" style="margin-top: 1rem">
+    <div class="grid">
+      <article class="metric-card">
+        <p class="eyebrow">Publisher</p>
+        <p class="value" style="font-size: 1.2rem">
+          {% if game.publisher_id_full %}
+          <a
+            href="{{ url_for('publishers.publishers_show', id=game.publisher_id_full) }}"
+            style="color: inherit; text-decoration: none"
+          >
+            {{ game.publisher_name }}
+          </a>
+          {% else %} {{ game.publisher_name }} {% endif %}
+        </p>
+        {% if game.publisher_founded_year %}
+        <p class="muted" style="margin-top: 0.25rem">
+          Founded: {{ game.publisher_founded_year }}
+        </p>
+        {% endif %} {% if game.publisher_website %}
+        <p class="muted" style="margin-top: 0.25rem">
+          <a
+            href="{{ game.publisher_website }}"
+            target="_blank"
+            style="color: var(--primary)"
+            >{{ game.publisher_website }}</a
+          >
+        </p>
+        {% endif %}
+      </article>
+      {% if game.publisher_region_name and game.publisher_region_name != 'N/A'
+      %}
+      <article class="metric-card">
+        <p class="eyebrow">Publisher Region</p>
+        <p class="value" style="font-size: 1.2rem">
+          {% if game.publisher_region_id_full %}
+          <a
+            href="{{ url_for('regions.regions_show', id=game.publisher_region_id_full) }}"
+            style="color: inherit; text-decoration: none"
+          >
+            {{ game.publisher_region_name }}
+          </a>
+          {% else %} {{ game.publisher_region_name }} {% endif %}
+        </p>
+        <p class="muted" style="margin-top: 0.25rem">
+          {{ game.publisher_region_continent }}
+        </p>
+        <p class="muted" style="margin-top: 0.25rem">
+          Currency: {{ game.publisher_region_currency }}
+        </p>
+      </article>
+      {% endif %}
+    </div>
+  </section>
+
+  <h2 style="margin-top: 2rem">Regional Sales</h2>
   <table>
     <thead>
       <tr>
@@ -55,7 +185,7 @@ endblock %} {% block content %}
     class="btn btn-ghost"
     style="margin-top: 1rem"
     href="{{ url_for('games.games_index') }}"
-    >← Listeye dön</a
+    >← Back to List</a
   >
 </section>
 {% endblock %}

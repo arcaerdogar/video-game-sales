@@ -2,10 +2,22 @@ from config.db import get_db
 from models.Regions import Regions
 
 
-def get_all_regions():
+def get_regions_count():
     db = get_db()
     cursor = db.cursor()
-    cursor.execute("SELECT * FROM regions ORDER BY region_id;")
+    cursor.execute("SELECT COUNT(*) FROM regions;")
+    count = cursor.fetchone()[0]
+    cursor.close()
+    return count
+
+
+def get_all_regions(limit=50, offset=0):
+    db = get_db()
+    cursor = db.cursor()
+    cursor.execute(
+        "SELECT * FROM regions ORDER BY region_id LIMIT %s OFFSET %s;",
+        (limit, offset)
+    )
     rows = cursor.fetchall()
     cursor.close()
     return [Regions(*row) for row in rows]

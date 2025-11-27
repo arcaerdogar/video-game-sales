@@ -2,10 +2,22 @@ from config.db import get_db
 from models.manufacturer import Manufacturer
 
 
-def get_all_manufacturers():
+def get_manufacturers_count():
     db = get_db()
     cursor = db.cursor()
-    cursor.execute("SELECT * FROM manufacturers ORDER BY manufacturer_id;")
+    cursor.execute("SELECT COUNT(*) FROM manufacturers;")
+    count = cursor.fetchone()[0]
+    cursor.close()
+    return count
+
+
+def get_all_manufacturers(limit=50, offset=0):
+    db = get_db()
+    cursor = db.cursor()
+    cursor.execute(
+        "SELECT * FROM manufacturers ORDER BY manufacturer_id LIMIT %s OFFSET %s;",
+        (limit, offset)
+    )
     rows = cursor.fetchall()
     cursor.close()
     return [Manufacturer(*row) for row in rows]

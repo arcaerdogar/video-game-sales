@@ -2,10 +2,22 @@ from config.db import get_db
 from models.Publishers import Publishers
 
 
-def get_all_publishers():
+def get_publishers_count():
     db = get_db()
     cursor = db.cursor()
-    cursor.execute("SELECT * FROM publishers ORDER BY publisher_id;")
+    cursor.execute("SELECT COUNT(*) FROM publishers;")
+    count = cursor.fetchone()[0]
+    cursor.close()
+    return count
+
+
+def get_all_publishers(limit=50, offset=0):
+    db = get_db()
+    cursor = db.cursor()
+    cursor.execute(
+        "SELECT * FROM publishers ORDER BY publisher_id LIMIT %s OFFSET %s;",
+        (limit, offset)
+    )
     rows = cursor.fetchall()
     cursor.close()
     return [Publishers(*row) for row in rows]

@@ -1,10 +1,5 @@
 {% extends "base.html" %} {% block title %}Video Game Sales • Dashboard{%
-endblock %} {% block content %} {% set highlight_games = [ {"title": "Wii
-Sports", "platform": "Wii", "sales": 82.5}, {"title": "GTA V", "platform": "PS3
-/ PS4", "sales": 55.9}, {"title": "Mario Kart 8 Deluxe", "platform": "Switch",
-"sales": 45.3}, {"title": "PUBG", "platform": "PC", "sales": 42.0}, {"title":
-"Red Dead Redemption 2", "platform": "PS4", "sales": 29.0} ] %}
-
+endblock %} {% block content %}
 <section
   class="panel"
   style="background: linear-gradient(135deg, #2563eb, #0ea5e9); color: white"
@@ -14,64 +9,136 @@ Sports", "platform": "Wii", "sales": 82.5}, {"title": "GTA V", "platform": "PS3
       <p class="eyebrow" style="color: rgba(255, 255, 255, 0.8)">Dashboard</p>
       <h1 style="margin: 0.25rem 0">Video Game Sales Snapshot</h1>
       <p style="max-width: 540px; line-height: 1.5">
-        Bugün {{ day }}. Top oyun satışlarının hızlı özeti: popüler platformlar,
-        türler ve kısa bir liderlik tablosu. Aşağıdaki mock değerler tasarım
-        için örnek teşkil eder.
+        Today is {{ day }}. Quick overview of top game sales: popular platforms,
+        genres, and a brief leaderboard.
       </p>
     </div>
     <a
       class="btn btn-primary"
       style="background: white; color: #2563eb"
-      href="games"
-      >Games Sayfası →</a
+      href="{{ url_for('games.games_index') }}"
+      >View Games →</a
     >
   </div>
 </section>
 
 <section class="grid" style="margin-bottom: 1.5rem">
   <article class="metric-card">
-    <p class="eyebrow">Toplam Oyun</p>
-    <p class="value">350+</p>
-    <p class="muted">Kayıtlı mock veri</p>
+    <p class="eyebrow">Total Games</p>
+    <p class="value">{{ total_games }}</p>
+    <p class="muted">Registered games</p>
   </article>
   <article class="metric-card">
-    <p class="eyebrow">Global Satış</p>
-    <p class="value">1.2B+</p>
-    <p class="muted">Milyon adet</p>
+    <p class="eyebrow">Global Sales</p>
+    <p class="value">
+      {% if total_sales >= 1000 %} {{ "%.1f"|format(total_sales / 1000) }}B+ {%
+      else %} {{ "%.0f"|format(total_sales) }}M+ {% endif %}
+    </p>
+    <p class="muted">Million units</p>
   </article>
   <article class="metric-card">
-    <p class="eyebrow">Favori Platform</p>
-    <p class="value">Switch</p>
-    <p class="muted">%32 pay</p>
+    <p class="eyebrow">Top Platform</p>
+    <p class="value">{{ top_platform.platform_name }}</p>
+    <p class="muted">{{ platform_percentage }}% share</p>
   </article>
 </section>
 
 <section class="panel">
   <div class="panel-header">
     <div>
-      <p class="eyebrow">En Çok Satanlar</p>
-      <h2 style="margin: 0.25rem 0">Top 5 Oyun</h2>
-      <p class="muted">Mock verileri tablo halinde gösteriyoruz.</p>
+      <p class="eyebrow">Top Sellers</p>
+      <h2 style="margin: 0.25rem 0">Top 5 Games</h2>
+      <p class="muted">Best selling games by global sales.</p>
     </div>
-    <a class="btn btn-ghost" href="#">Tüm Liste</a>
+    <a class="btn btn-ghost" href="{{ url_for('games.games_index') }}"
+      >View All</a
+    >
   </div>
   <table>
     <thead>
       <tr>
-        <th>Oyun</th>
+        <th>Game</th>
         <th>Platform</th>
-        <th style="text-align: right">Global Satış (M)</th>
+        <th style="text-align: right">Global Sales (M)</th>
       </tr>
     </thead>
     <tbody>
-      {% for game in highlight_games %}
+      {% for game in top_games %}
       <tr>
         <td>{{ game.title }}</td>
-        <td>{{ game.platform }}</td>
-        <td style="text-align: right">{{ "%.1f"|format(game.sales) }}</td>
+        <td>{{ game.platform_name }}</td>
+        <td style="text-align: right">
+          {{ "%.1f"|format(game.global_sales) }}
+        </td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
+</section>
+
+<section class="panel" style="margin-top: 1.5rem">
+  <div class="panel-header">
+    <div>
+      <p class="eyebrow">Resources</p>
+      <h2 style="margin: 0.25rem 0">Browse All Data</h2>
+      <p class="muted">Access all resources and data tables.</p>
+    </div>
+  </div>
+  <div class="grid">
+    <a
+      href="{{ url_for('games.games_index') }}"
+      class="metric-card"
+      style="text-decoration: none; display: block"
+    >
+      <p class="eyebrow">Games</p>
+      <p class="value" style="font-size: 1.5rem">View All Games</p>
+      <p class="muted">Browse game catalog</p>
+    </a>
+    <a
+      href="{{ url_for('platforms.platforms_index') }}"
+      class="metric-card"
+      style="text-decoration: none; display: block"
+    >
+      <p class="eyebrow">Platforms</p>
+      <p class="value" style="font-size: 1.5rem">View All Platforms</p>
+      <p class="muted">Browse platforms</p>
+    </a>
+    <a
+      href="{{ url_for('publishers.publishers_index') }}"
+      class="metric-card"
+      style="text-decoration: none; display: block"
+    >
+      <p class="eyebrow">Publishers</p>
+      <p class="value" style="font-size: 1.5rem">View All Publishers</p>
+      <p class="muted">Browse publishers</p>
+    </a>
+    <a
+      href="{{ url_for('manufacturers.manufacturers_index') }}"
+      class="metric-card"
+      style="text-decoration: none; display: block"
+    >
+      <p class="eyebrow">Manufacturers</p>
+      <p class="value" style="font-size: 1.5rem">View All Manufacturers</p>
+      <p class="muted">Browse manufacturers</p>
+    </a>
+    <a
+      href="{{ url_for('regions.regions_index') }}"
+      class="metric-card"
+      style="text-decoration: none; display: block"
+    >
+      <p class="eyebrow">Regions</p>
+      <p class="value" style="font-size: 1.5rem">View All Regions</p>
+      <p class="muted">Browse regions</p>
+    </a>
+    <a
+      href="{{ url_for('sales.sales_index') }}"
+      class="metric-card"
+      style="text-decoration: none; display: block"
+    >
+      <p class="eyebrow">Sales</p>
+      <p class="value" style="font-size: 1.5rem">View All Sales</p>
+      <p class="muted">Browse sales records</p>
+    </a>
+  </div>
 </section>
 {% endblock %}

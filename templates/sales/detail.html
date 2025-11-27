@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Sales Record #{{ sales.sales_id }} • Video Game Sales{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <p class="eyebrow">Sales Details</p>
+      <h1 style="margin: 0.25rem 0">Sales Record #{{ sales.sales_id }}</h1>
+      <p class="muted">Game sales data</p>
+    </div>
+    <div style="display: flex; gap: 0.75rem; flex-wrap: wrap">
+      <a class="btn btn-ghost" href="/sales/edit?id={{ sales.sales_id }}">Edit</a>
+    </div>
+  </div>
+
+  <div class="grid" style="margin-top: 1.5rem">
+    <article class="metric-card">
+      <p class="eyebrow">Game</p>
+      <p class="value" style="font-size: 1.35rem">
+        <a href="{{ url_for('games.games_show', id=sales.game_id) }}" style="color: inherit; text-decoration: none;">
+          {{ sales.game_title }}
+        </a>
+      </p>
+      <p class="muted" style="margin-top: 0.25rem; font-size: 0.9rem">ID: {{ sales.game_id }}</p>
+    </article>
+    <article class="metric-card">
+      <p class="eyebrow">Global Sales</p>
+      <p class="value">{{ "%.1f"|format(sales.global_sales) if sales.global_sales else '0.0' }}M</p>
+    </article>
+  </div>
+
+  <h2 style="margin-top: 2rem">Regional Sales</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>NA</th>
+        <th>EU</th>
+        <th>JP</th>
+        <th>Other</th>
+        <th>Global</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>{{ "%.1f"|format(sales.na_sales) if sales.na_sales else '0.0' }}M</td>
+        <td>{{ "%.1f"|format(sales.eu_sales) if sales.eu_sales else '0.0' }}M</td>
+        <td>{{ "%.1f"|format(sales.jp_sales) if sales.jp_sales else '0.0' }}M</td>
+        <td>{{ "%.1f"|format(sales.other_sales) if sales.other_sales else '0.0' }}M</td>
+        <td>{{ "%.1f"|format(sales.global_sales) if sales.global_sales else '0.0' }}M</td>
+      </tr>
+    </tbody>
+  </table>
+  <a
+    class="btn btn-ghost"
+    style="margin-top: 1rem"
+    href="{{ url_for('sales.sales_index') }}"
+    >← Back to List</a
+  >
+</section>
+{% endblock %}
+

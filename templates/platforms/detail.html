@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ platform.platform_name }} • Video Game Sales{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <p class="eyebrow">Platform Details</p>
+      <h1 style="margin: 0.25rem 0">{{ platform.platform_name }}</h1>
+      <p class="muted">Game console platform</p>
+    </div>
+    <div style="display: flex; gap: 0.75rem; flex-wrap: wrap">
+      <a class="btn btn-ghost" href="/platforms/edit?id={{ platform.platform_id }}">Edit</a>
+    </div>
+  </div>
+
+  <div class="grid" style="margin-top: 1.5rem">
+    <article class="metric-card">
+      <p class="eyebrow">Release Year</p>
+      <p class="value" style="font-size: 1.35rem">
+        {{ platform.release_year if platform.release_year else 'N/A' }}
+      </p>
+    </article>
+    <article class="metric-card">
+      <p class="eyebrow">Generation</p>
+      <p class="value" style="font-size: 1.35rem">
+        {{ platform.generation if platform.generation else 'N/A' }}
+      </p>
+    </article>
+    <article class="metric-card">
+      <p class="eyebrow">Manufacturer ID</p>
+      <p class="value" style="font-size: 1.35rem">
+        {{ platform.manufacturer_id if platform.manufacturer_id else 'N/A' }}
+      </p>
+    </article>
+  </div>
+
+  <a
+    class="btn btn-ghost"
+    style="margin-top: 1rem"
+    href="{{ url_for('platforms.platforms_index') }}"
+    >← Back to List</a
+  >
+</section>
+{% endblock %}
+

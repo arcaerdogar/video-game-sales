@@ -171,6 +171,31 @@
             class="{% if active_page == 'games' %}active{% endif %}"
             >Games</a
           >
+          <a
+            href="{{ url_for('platforms.platforms_index') }}"
+            class="{% if active_page == 'platforms' %}active{% endif %}"
+            >Platforms</a
+          >
+          <a
+            href="{{ url_for('publishers.publishers_index') }}"
+            class="{% if active_page == 'publishers' %}active{% endif %}"
+            >Publishers</a
+          >
+          <a
+            href="{{ url_for('manufacturers.manufacturers_index') }}"
+            class="{% if active_page == 'manufacturers' %}active{% endif %}"
+            >Manufacturers</a
+          >
+          <a
+            href="{{ url_for('regions.regions_index') }}"
+            class="{% if active_page == 'regions' %}active{% endif %}"
+            >Regions</a
+          >
+          <a
+            href="{{ url_for('sales.sales_index') }}"
+            class="{% if active_page == 'sales' %}active{% endif %}"
+            >Sales</a
+          >
         </nav>
       </div>
     </header>

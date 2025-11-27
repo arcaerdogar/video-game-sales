@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Video Game Sales • Platforms{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <p class="eyebrow">Catalog</p>
+      <h1 style="margin: 0.25rem 0">Platforms List</h1>
+      <p class="muted">All game console platforms.</p>
+    </div>
+    <a class="btn btn-primary" href="/platforms/new">Add New Platform</a>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Release Year</th>
+        <th>Generation</th>
+        <th>Manufacturer ID</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for platform in platforms %}
+      <tr>
+        <td>
+          <a href="{{ url_for('platforms.platforms_show', id=platform.platform_id) }}"
+            >{{ platform.platform_name }}</a
+          >
+        </td>
+        <td>{{ platform.release_year if platform.release_year else 'N/A' }}</td>
+        <td>{{ platform.generation if platform.generation else 'N/A' }}</td>
+        <td>{{ platform.manufacturer_id if platform.manufacturer_id else 'N/A' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div
+    style="
+      display: flex;
+      justify-content: space-between;
+      margin-top: 1rem;
+      color: var(--muted);
+    "
+  >
+    <span>Total {{ total_count }} records</span>
+    <div style="display: flex; gap: 0.5rem; align-items: center">
+      {% if current_page > 1 %}
+      <a
+        href="{{ url_for('platforms.platforms_index', page=current_page - 1) }}"
+        class="btn btn-ghost"
+        style="padding: 0.4rem 0.8rem"
+        >← Previous</a
+      >
+      {% endif %}
+      <span>Page {{ current_page }} / {{ total_pages }}</span>
+      {% if current_page < total_pages %}
+      <a
+        href="{{ url_for('platforms.platforms_index', page=current_page + 1) }}"
+        class="btn btn-ghost"
+        style="padding: 0.4rem 0.8rem"
+        >Next →</a
+      >
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+

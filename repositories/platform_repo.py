@@ -2,10 +2,22 @@ from config.db import get_db
 from models.platform import Platform
 
 
-def get_all_platforms():
+def get_platforms_count():
     db = get_db()
     cursor = db.cursor()
-    cursor.execute("SELECT * FROM platforms ORDER BY platform_id;")
+    cursor.execute("SELECT COUNT(*) FROM platforms;")
+    count = cursor.fetchone()[0]
+    cursor.close()
+    return count
+
+
+def get_all_platforms(limit=50, offset=0):
+    db = get_db()
+    cursor = db.cursor()
+    cursor.execute(
+        "SELECT * FROM platforms ORDER BY platform_id LIMIT %s OFFSET %s;",
+        (limit, offset)
+    )
     rows = cursor.fetchall()
     cursor.close()
     return [Platform(*row) for row in rows]

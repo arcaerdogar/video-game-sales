@@ -1,16 +1,32 @@
 from flask import Blueprint, render_template, request, redirect, flash, url_for
+import math
 
-from repositories.publishers_repo import get_all_publishers, get_publisher_by_id
+from repositories.publishers_repo import get_all_publishers, get_publisher_by_id, get_publishers_count
 from actions.publishers import handle_publisher_action
 
 publishers_bp = Blueprint("publishers", __name__)
+ITEMS_PER_PAGE = 50
 
 
 @publishers_bp.route("/publishers", methods=["GET"])
 def publishers_index():
-    publishers = get_all_publishers()
-    # TODO: publishers/index.html template
-    return render_template("publishers/index.html", publishers=publishers)
+    page = request.args.get('page', 1, type=int)
+    if page < 1:
+        page = 1
+    
+    total_count = get_publishers_count()
+    total_pages = math.ceil(total_count / ITEMS_PER_PAGE)
+    offset = (page - 1) * ITEMS_PER_PAGE
+    
+    publishers = get_all_publishers(limit=ITEMS_PER_PAGE, offset=offset)
+    return render_template(
+        "publishers/index.html",
+        publishers=publishers,
+        active_page="publishers",
+        current_page=page,
+        total_pages=total_pages,
+        total_count=total_count
+    )
 
 
 @publishers_bp.route("/publishers/<int:id>", methods=["GET"])
@@ -21,8 +37,7 @@ def publishers_show(id):
         flash("Publisher not found.", "error")
         return redirect(url_for("publishers.publishers_index"))
 
-    # TODO: publishers/detail.html template
-    return render_template("publishers/detail.html", publisher=publisher)
+    return render_template("publishers/detail.html", publisher=publisher, active_page="publishers")
 
 
 @publishers_bp.route("/publishers/action", methods=["POST"])

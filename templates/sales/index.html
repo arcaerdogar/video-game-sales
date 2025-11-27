@@ -1,0 +1,85 @@
+{% extends "base.html" %} {% block title %}Video Game Sales • Sales{% endblock
+%} {% block content %}
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <p class="eyebrow">Catalog</p>
+      <h1 style="margin: 0.25rem 0">Sales List</h1>
+      <p class="muted">All game sales records.</p>
+    </div>
+    <a class="btn btn-primary" href="/sales/new">Add New Sales</a>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Game</th>
+        <th style="text-align: right">NA Sales (M)</th>
+        <th style="text-align: right">EU Sales (M)</th>
+        <th style="text-align: right">JP Sales (M)</th>
+        <th style="text-align: right">Other Sales (M)</th>
+        <th style="text-align: right">Global Sales (M)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for sale in sales %}
+      <tr>
+        <td>
+          <a href="{{ url_for('sales.sales_show', id=sale.sales_id) }}"
+            >{{ sale.game_title }}</a
+          >
+          <span style="color: var(--muted); font-size: 0.85rem">
+            (ID: {{ sale.game_id }})</span
+          >
+        </td>
+        <td style="text-align: right">
+          {{ "%.1f"|format(sale.na_sales) if sale.na_sales else '0.0' }}
+        </td>
+        <td style="text-align: right">
+          {{ "%.1f"|format(sale.eu_sales) if sale.eu_sales else '0.0' }}
+        </td>
+        <td style="text-align: right">
+          {{ "%.1f"|format(sale.jp_sales) if sale.jp_sales else '0.0' }}
+        </td>
+        <td style="text-align: right">
+          {{ "%.1f"|format(sale.other_sales) if sale.other_sales else '0.0' }}
+        </td>
+        <td style="text-align: right">
+          {{ "%.1f"|format(sale.global_sales) if sale.global_sales else '0.0' }}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div
+    style="
+      display: flex;
+      justify-content: space-between;
+      margin-top: 1rem;
+      color: var(--muted);
+    "
+  >
+    <span>Total {{ total_count }} records</span>
+    <div style="display: flex; gap: 0.5rem; align-items: center">
+      {% if current_page > 1 %}
+      <a
+        href="{{ url_for('sales.sales_index', page=current_page - 1) }}"
+        class="btn btn-ghost"
+        style="padding: 0.4rem 0.8rem"
+        >← Previous</a
+      >
+      {% endif %}
+      <span>Page {{ current_page }} / {{ total_pages }}</span>
+      {% if current_page < total_pages %}
+      <a
+        href="{{ url_for('sales.sales_index', page=current_page + 1) }}"
+        class="btn btn-ghost"
+        style="padding: 0.4rem 0.8rem"
+        >Next →</a
+      >
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

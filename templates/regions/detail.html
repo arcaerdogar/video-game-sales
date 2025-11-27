@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ region.region_name }} • Video Game Sales{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <p class="eyebrow">Region Details</p>
+      <h1 style="margin: 0.25rem 0">{{ region.region_name }}</h1>
+      <p class="muted">Region information</p>
+    </div>
+    <div style="display: flex; gap: 0.75rem; flex-wrap: wrap">
+      <a class="btn btn-ghost" href="/regions/edit?id={{ region.region_id }}">Edit</a>
+    </div>
+  </div>
+
+  <div class="grid" style="margin-top: 1.5rem">
+    <article class="metric-card">
+      <p class="eyebrow">Continent</p>
+      <p class="value" style="font-size: 1.35rem">{{ region.continent }}</p>
+    </article>
+    <article class="metric-card">
+      <p class="eyebrow">Currency</p>
+      <p class="value" style="font-size: 1.35rem">{{ region.currency }}</p>
+    </article>
+  </div>
+
+  <a
+    class="btn btn-ghost"
+    style="margin-top: 1rem"
+    href="{{ url_for('regions.regions_index') }}"
+    >← Back to List</a
+  >
+</section>
+{% endblock %}
+

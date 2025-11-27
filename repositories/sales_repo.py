@@ -2,26 +2,88 @@ from config.db import get_db
 from models.Sales import Sales
 
 
-def get_all_sales():
+def get_sales_count():
     db = get_db()
     cursor = db.cursor()
-    cursor.execute("SELECT * FROM sales ORDER BY sales_id;")
+    cursor.execute("SELECT COUNT(*) FROM sales;")
+    count = cursor.fetchone()[0]
+    cursor.close()
+    return count
+
+
+def get_all_sales(limit=50, offset=0):
+    db = get_db()
+    cursor = db.cursor()
+    cursor.execute(
+        """
+        SELECT 
+            s.sales_id,
+            s.game_id,
+            s.na_sales,
+            s.eu_sales,
+            s.jp_sales,
+            s.other_sales,
+            s.global_sales,
+            g.title as game_title
+        FROM sales s
+        LEFT JOIN games g ON s.game_id = g.game_id
+        ORDER BY s.sales_id
+        LIMIT %s OFFSET %s;
+        """,
+        (limit, offset)
+    )
     rows = cursor.fetchall()
     cursor.close()
-    return [Sales(*row) for row in rows]
+    
+    sales_list = []
+    for row in rows:
+        sales_list.append({
+            'sales_id': row[0],
+            'game_id': row[1],
+            'na_sales': float(row[2]) if row[2] else 0.0,
+            'eu_sales': float(row[3]) if row[3] else 0.0,
+            'jp_sales': float(row[4]) if row[4] else 0.0,
+            'other_sales': float(row[5]) if row[5] else 0.0,
+            'global_sales': float(row[6]) if row[6] else 0.0,
+            'game_title': row[7] if row[7] else 'N/A'
+        })
+    
+    return sales_list
 
 
 def get_sales_by_id(sales_id):
     db = get_db()
     cursor = db.cursor()
     cursor.execute(
-        "SELECT * FROM sales WHERE sales_id = %s;",
+        """
+        SELECT 
+            s.sales_id,
+            s.game_id,
+            s.na_sales,
+            s.eu_sales,
+            s.jp_sales,
+            s.other_sales,
+            s.global_sales,
+            g.title as game_title
+        FROM sales s
+        LEFT JOIN games g ON s.game_id = g.game_id
+        WHERE s.sales_id = %s;
+        """,
         (sales_id,),
     )
     row = cursor.fetchone()
     cursor.close()
     if row:
-        return Sales(*row)
+        return {
+            'sales_id': row[0],
+            'game_id': row[1],
+            'na_sales': float(row[2]) if row[2] else 0.0,
+            'eu_sales': float(row[3]) if row[3] else 0.0,
+            'jp_sales': float(row[4]) if row[4] else 0.0,
+            'other_sales': float(row[5]) if row[5] else 0.0,
+            'global_sales': float(row[6]) if row[6] else 0.0,
+            'game_title': row[7] if row[7] else 'N/A'
+        }
     return None
 
 
