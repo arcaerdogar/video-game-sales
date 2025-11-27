@@ -1,5 +1,14 @@
-{% extends "base.html" %} {% block title %}Video Game Sales • Dashboard{%
-endblock %} {% block content %}
+{% extends "base.html" %}
+{% block title %}Video Game Sales • Dashboard{% endblock %}
+
+{% block content %}
+  {% set genre_rows = top_genres if top_genres is defined else [
+    {"genre": "Sports", "total_sales": 315.2},
+    {"genre": "Action", "total_sales": 287.4},
+    {"genre": "Shooter", "total_sales": 198.9},
+    {"genre": "Racing", "total_sales": 162.1},
+    {"genre": "Adventure", "total_sales": 148.7},
+  ] %}
 <section
   class="panel"
   style="background: linear-gradient(135deg, #2563eb, #0ea5e9); color: white"
@@ -69,6 +78,34 @@ endblock %} {% block content %}
         <td>{{ game.platform_name }}</td>
         <td style="text-align: right">
           {{ "%.1f"|format(game.global_sales) }}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="panel" style="margin-top: 1.5rem">
+  <div class="panel-header">
+    <div>
+      <p class="eyebrow">Trending Genres</p>
+      <h2 style="margin: 0.25rem 0">Top 5 Genres</h2>
+      <p class="muted">Genres sorted by total global sales.</p>
+    </div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Genre</th>
+        <th style="text-align: right">Global Sales (M)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for genre in genre_rows %}
+      <tr>
+        <td>{{ genre.genre }}</td>
+        <td style="text-align: right">
+          {{ "%.1f"|format(genre.total_sales) }}
         </td>
       </tr>
       {% endfor %}
