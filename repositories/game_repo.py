@@ -99,20 +99,49 @@ def duplicate_game(game_id):
     return new_id
 
 
-def get_games_count():
+def get_games_count(platform_id=None, genre=None, publisher_id=None):
     db = get_db()
     cursor = db.cursor()
-    cursor.execute("SELECT COUNT(*) FROM games;")
+    
+    query = "SELECT COUNT(*) FROM games g WHERE 1=1"
+    params = []
+    
+    if platform_id:
+        query += " AND g.platform_id = %s"
+        params.append(platform_id)
+    if genre:
+        query += " AND g.genre = %s"
+        params.append(genre)
+    if publisher_id:
+        query += " AND g.publisher_id = %s"
+        params.append(publisher_id)
+    
+    cursor.execute(query, tuple(params))
     count = cursor.fetchone()[0]
     cursor.close()
     return count
 
 
-def get_all_games_with_details(limit=50, offset=0):
+def get_all_games_with_details(limit=50, offset=0, platform_id=None, genre=None, publisher_id=None, sort_by='game_id', sort_order='ASC'):
     db = get_db()
     cursor = db.cursor()
-    cursor.execute(
-        """
+    
+    # Valid sort columns
+    valid_sort_columns = {
+        'game_id': 'g.game_id',
+        'title': 'g.title',
+        'genre': 'g.genre',
+        'release_year': 'g.release_year',
+        'platform_name': 'p.platform_name',
+        'publisher_name': 'pub.publisher_name',
+        'global_sales': 'COALESCE(s.global_sales, 0)'
+    }
+    
+    # Default to game_id if invalid
+    sort_column = valid_sort_columns.get(sort_by, 'g.game_id')
+    sort_order = 'DESC' if sort_order.upper() == 'DESC' else 'ASC'
+    
+    query = """
         SELECT 
             g.game_id,
             g.title,
@@ -127,11 +156,26 @@ def get_all_games_with_details(limit=50, offset=0):
         LEFT JOIN platforms p ON g.platform_id = p.platform_id
         LEFT JOIN publishers pub ON g.publisher_id = pub.publisher_id
         LEFT JOIN sales s ON g.game_id = s.game_id
-        ORDER BY g.game_id
-        LIMIT %s OFFSET %s;
-        """,
-        (limit, offset)
-    )
+        WHERE 1=1
+    """
+    
+    params = []
+    
+    if platform_id:
+        query += " AND g.platform_id = %s"
+        params.append(platform_id)
+    if genre:
+        query += " AND g.genre = %s"
+        params.append(genre)
+    if publisher_id:
+        query += " AND g.publisher_id = %s"
+        params.append(publisher_id)
+    
+    query += f" ORDER BY {sort_column} {sort_order}"
+    query += " LIMIT %s OFFSET %s"
+    params.extend([limit, offset])
+    
+    cursor.execute(query, tuple(params))
     rows = cursor.fetchall()
     cursor.close()
     
@@ -150,6 +194,15 @@ def get_all_games_with_details(limit=50, offset=0):
         })
     
     return games_list
+
+
+def get_distinct_genres():
+    db = get_db()
+    cursor = db.cursor()
+    cursor.execute("SELECT DISTINCT genre FROM games ORDER BY genre;")
+    rows = cursor.fetchall()
+    cursor.close()
+    return [row[0] for row in rows if row[0]]
 
 
 def get_game_with_details_by_id(game_id):

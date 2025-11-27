@@ -10,38 +10,172 @@
     <a class="btn btn-primary" href="/games/new">Add New Game</a>
   </div>
 
-  <div class="grid" style="margin-bottom: 1rem">
-    <label>
-      <span class="eyebrow">Platform</span>
-      <select style="width: 100%; margin-top: 0.4rem">
-        <option>All</option>
-        <option>Wii</option>
-        <option>PS3</option>
-        <option>Switch</option>
-      </select>
-    </label>
-    <label>
-      <span class="eyebrow">Genre</span>
-      <select style="width: 100%; margin-top: 0.4rem">
-        <option>All</option>
-        <option>Sports</option>
-        <option>Action</option>
-        <option>Racing</option>
-        <option>Shooter</option>
-      </select>
-    </label>
-    <button class="btn btn-ghost" style="align-self: flex-end">Filter</button>
-  </div>
+  <form method="GET" action="{{ url_for('games.games_index') }}" style="margin-bottom: 1rem">
+    <div class="grid">
+      <label>
+        <span class="eyebrow">Platform</span>
+        <select name="platform_id" style="width: 100%; margin-top: 0.4rem; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border);">
+          <option value="">All</option>
+          {% if platforms %}
+            {% for platform in platforms %}
+              <option value="{{ platform.platform_id }}" {% if current_filters.platform_id == platform.platform_id %}selected{% endif %}>
+                {{ platform.platform_name }}
+              </option>
+            {% endfor %}
+          {% endif %}
+        </select>
+      </label>
+      <label>
+        <span class="eyebrow">Genre</span>
+        <select name="genre" style="width: 100%; margin-top: 0.4rem; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border);">
+          <option value="">All</option>
+          {% if genres %}
+            {% for g in genres %}
+              <option value="{{ g }}" {% if current_filters.genre == g %}selected{% endif %}>
+                {{ g }}
+              </option>
+            {% endfor %}
+          {% endif %}
+        </select>
+      </label>
+      <label>
+        <span class="eyebrow">Publisher</span>
+        <select name="publisher_id" style="width: 100%; margin-top: 0.4rem; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border);">
+          <option value="">All</option>
+          {% if publishers %}
+            {% for publisher in publishers %}
+              <option value="{{ publisher.publisher_id }}" {% if current_filters.publisher_id == publisher.publisher_id %}selected{% endif %}>
+                {{ publisher.publisher_name }}
+              </option>
+            {% endfor %}
+          {% endif %}
+        </select>
+      </label>
+      <label>
+        <span class="eyebrow">Sort By</span>
+        <select name="sort_by" style="width: 100%; margin-top: 0.4rem; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border);">
+          <option value="game_id" {% if current_filters.sort_by == 'game_id' or not current_filters.sort_by %}selected{% endif %}>ID</option>
+          <option value="title" {% if current_filters.sort_by == 'title' %}selected{% endif %}>Name</option>
+          <option value="platform_name" {% if current_filters.sort_by == 'platform_name' %}selected{% endif %}>Platform</option>
+          <option value="release_year" {% if current_filters.sort_by == 'release_year' %}selected{% endif %}>Year</option>
+          <option value="genre" {% if current_filters.sort_by == 'genre' %}selected{% endif %}>Genre</option>
+          <option value="publisher_name" {% if current_filters.sort_by == 'publisher_name' %}selected{% endif %}>Publisher</option>
+          <option value="global_sales" {% if current_filters.sort_by == 'global_sales' %}selected{% endif %}>Global Sales</option>
+        </select>
+      </label>
+      <label>
+        <span class="eyebrow">Sort Order</span>
+        <select name="sort_order" style="width: 100%; margin-top: 0.4rem; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border);">
+          <option value="ASC" {% if current_filters.sort_order == 'ASC' or not current_filters.sort_order %}selected{% endif %}>Ascending (↑)</option>
+          <option value="DESC" {% if current_filters.sort_order == 'DESC' %}selected{% endif %}>Descending (↓)</option>
+        </select>
+      </label>
+      <div style="display: flex; gap: 0.5rem; align-items: flex-end;">
+        <button type="submit" class="btn btn-primary" style="align-self: flex-end">Filter</button>
+        <a href="{{ url_for('games.games_index') }}" class="btn btn-ghost" style="align-self: flex-end">Clear</a>
+      </div>
+    </div>
+  </form>
 
   <table>
     <thead>
       <tr>
-        <th>Name</th>
-        <th>Platform</th>
-        <th>Year</th>
-        <th>Genre</th>
-        <th>Publisher</th>
-        <th style="text-align: right">Global Sales (M)</th>
+        <th>
+          {% set next_sort_order = 'DESC' if current_filters.sort_by == 'title' and current_filters.sort_order == 'ASC' else 'ASC' %}
+          <a href="{{ url_for('games.games_index', 
+            platform_id=current_filters.platform_id if current_filters.platform_id else None,
+            genre=current_filters.genre if current_filters.genre else None,
+            publisher_id=current_filters.publisher_id if current_filters.publisher_id else None,
+            sort_by='title',
+            sort_order=next_sort_order,
+            page=1) }}" 
+            style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 0.25rem;">
+            Name
+            {% if current_filters.sort_by == 'title' %}
+              <span>{{ '↓' if current_filters.sort_order == 'DESC' else '↑' }}</span>
+            {% endif %}
+          </a>
+        </th>
+        <th>
+          {% set next_sort_order = 'DESC' if current_filters.sort_by == 'platform_name' and current_filters.sort_order == 'ASC' else 'ASC' %}
+          <a href="{{ url_for('games.games_index', 
+            platform_id=current_filters.platform_id if current_filters.platform_id else None,
+            genre=current_filters.genre if current_filters.genre else None,
+            publisher_id=current_filters.publisher_id if current_filters.publisher_id else None,
+            sort_by='platform_name',
+            sort_order=next_sort_order,
+            page=1) }}" 
+            style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 0.25rem;">
+            Platform
+            {% if current_filters.sort_by == 'platform_name' %}
+              <span>{{ '↓' if current_filters.sort_order == 'DESC' else '↑' }}</span>
+            {% endif %}
+          </a>
+        </th>
+        <th>
+          {% set next_sort_order = 'DESC' if current_filters.sort_by == 'release_year' and current_filters.sort_order == 'ASC' else 'ASC' %}
+          <a href="{{ url_for('games.games_index', 
+            platform_id=current_filters.platform_id if current_filters.platform_id else None,
+            genre=current_filters.genre if current_filters.genre else None,
+            publisher_id=current_filters.publisher_id if current_filters.publisher_id else None,
+            sort_by='release_year',
+            sort_order=next_sort_order,
+            page=1) }}" 
+            style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 0.25rem;">
+            Year
+            {% if current_filters.sort_by == 'release_year' %}
+              <span>{{ '↓' if current_filters.sort_order == 'DESC' else '↑' }}</span>
+            {% endif %}
+          </a>
+        </th>
+        <th>
+          {% set next_sort_order = 'DESC' if current_filters.sort_by == 'genre' and current_filters.sort_order == 'ASC' else 'ASC' %}
+          <a href="{{ url_for('games.games_index', 
+            platform_id=current_filters.platform_id if current_filters.platform_id else None,
+            genre=current_filters.genre if current_filters.genre else None,
+            publisher_id=current_filters.publisher_id if current_filters.publisher_id else None,
+            sort_by='genre',
+            sort_order=next_sort_order,
+            page=1) }}" 
+            style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 0.25rem;">
+            Genre
+            {% if current_filters.sort_by == 'genre' %}
+              <span>{{ '↓' if current_filters.sort_order == 'DESC' else '↑' }}</span>
+            {% endif %}
+          </a>
+        </th>
+        <th>
+          {% set next_sort_order = 'DESC' if current_filters.sort_by == 'publisher_name' and current_filters.sort_order == 'ASC' else 'ASC' %}
+          <a href="{{ url_for('games.games_index', 
+            platform_id=current_filters.platform_id if current_filters.platform_id else None,
+            genre=current_filters.genre if current_filters.genre else None,
+            publisher_id=current_filters.publisher_id if current_filters.publisher_id else None,
+            sort_by='publisher_name',
+            sort_order=next_sort_order,
+            page=1) }}" 
+            style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 0.25rem;">
+            Publisher
+            {% if current_filters.sort_by == 'publisher_name' %}
+              <span>{{ '↓' if current_filters.sort_order == 'DESC' else '↑' }}</span>
+            {% endif %}
+          </a>
+        </th>
+        <th style="text-align: right">
+          {% set next_sort_order = 'DESC' if current_filters.sort_by == 'global_sales' and current_filters.sort_order == 'ASC' else 'ASC' %}
+          <a href="{{ url_for('games.games_index', 
+            platform_id=current_filters.platform_id if current_filters.platform_id else None,
+            genre=current_filters.genre if current_filters.genre else None,
+            publisher_id=current_filters.publisher_id if current_filters.publisher_id else None,
+            sort_by='global_sales',
+            sort_order=next_sort_order,
+            page=1) }}" 
+            style="text-decoration: none; color: inherit; display: flex; align-items: center; justify-content: flex-end; gap: 0.25rem;">
+            Global Sales (M)
+            {% if current_filters.sort_by == 'global_sales' %}
+              <span>{{ '↓' if current_filters.sort_order == 'DESC' else '↑' }}</span>
+            {% endif %}
+          </a>
+        </th>
       </tr>
     </thead>
     <tbody>
@@ -77,7 +211,13 @@
     <div style="display: flex; gap: 0.5rem; align-items: center">
       {% if current_page > 1 %}
       <a
-        href="{{ url_for('games.games_index', page=current_page - 1) }}"
+        href="{{ url_for('games.games_index', 
+          page=current_page - 1,
+          platform_id=current_filters.platform_id if current_filters.platform_id else None,
+          genre=current_filters.genre if current_filters.genre else None,
+          publisher_id=current_filters.publisher_id if current_filters.publisher_id else None,
+          sort_by=current_filters.sort_by if current_filters.sort_by else None,
+          sort_order=current_filters.sort_order if current_filters.sort_order else None) }}"
         class="btn btn-ghost"
         style="padding: 0.4rem 0.8rem"
         >← Previous</a
@@ -86,7 +226,13 @@
       <span>Page {{ current_page }} / {{ total_pages }}</span>
       {% if current_page < total_pages %}
       <a
-        href="{{ url_for('games.games_index', page=current_page + 1) }}"
+        href="{{ url_for('games.games_index', 
+          page=current_page + 1,
+          platform_id=current_filters.platform_id if current_filters.platform_id else None,
+          genre=current_filters.genre if current_filters.genre else None,
+          publisher_id=current_filters.publisher_id if current_filters.publisher_id else None,
+          sort_by=current_filters.sort_by if current_filters.sort_by else None,
+          sort_order=current_filters.sort_order if current_filters.sort_order else None) }}"
         class="btn btn-ghost"
         style="padding: 0.4rem 0.8rem"
         >Next →</a
