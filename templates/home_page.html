@@ -103,7 +103,14 @@
     <tbody>
       {% for genre in genre_rows %}
       <tr>
-        <td>{{ genre.genre }}</td>
+        <td>
+          <a
+            href="{{ url_for('games.games_index', genre=genre.genre) }}"
+            style="text-decoration: none; color: inherit"
+          >
+            {{ genre.genre }}
+          </a>
+        </td>
         <td style="text-align: right">
           {{ "%.1f"|format(genre.total_sales) }}
         </td>
