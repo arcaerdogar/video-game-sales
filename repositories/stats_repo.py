@@ -50,6 +50,7 @@ def get_top_games_by_sales(limit=5):
     cursor.execute(
         """
         SELECT 
+            g.game_id,
             g.title,
             p.platform_name,
             COALESCE(s.global_sales, 0) as global_sales
@@ -68,13 +69,13 @@ def get_top_games_by_sales(limit=5):
     games_list = []
     for row in rows:
         games_list.append({
-            'title': row[0],
-            'platform_name': row[1] if row[1] else 'N/A',
-            'global_sales': float(row[2]) if row[2] else 0.0
+            'game_id': row[0],
+            'title': row[1],
+            'platform_name': row[2] if row[2] else 'N/A',
+            'global_sales': float(row[3]) if row[3] else 0.0
         })
     
     return games_list
-
 
 def get_platform_sales_percentage():
     db = get_db()
