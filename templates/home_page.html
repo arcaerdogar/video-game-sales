@@ -74,6 +74,10 @@
             {{ game.title }}
           </a>
         </td>
+          <a href="{{ url_for('games.games_show', id=game.game_id) }}" style="text-decoration: none; color: inherit;">
+            {{ game.title }}
+          </a>
+        </td>
     </thead>
     <tbody>
       {% for game in top_games %}
