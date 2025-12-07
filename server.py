@@ -1,7 +1,12 @@
-from flask import Flask, jsonify, render_template, request, Blueprint, redirect
+import os
 from datetime import datetime
 
+from dotenv import load_dotenv
+from flask import Flask, jsonify, render_template, request
+
+from auth.middleware import auth_middleware
 from config.db import get_db
+from routes.auth import auth_bp
 from routes.games import games_bp
 from routes.manufacturers import manufacturers_bp
 from routes.platforms import platforms_bp
@@ -17,23 +22,13 @@ from repositories.stats_repo import (
 )
 
 
+load_dotenv()
+
 app = Flask(__name__)
-app.secret_key = "sfkmglk"
+app.config["SECRET_KEY"] = os.getenv("FLASK_SECRET_KEY", "dev-secret")
 
-# Geçici auth blueprint
-auth_bp = Blueprint("auth", __name__)
-
-
-@auth_bp.route("/auth/login", methods=["GET"])
-def login():
-    return render_template("auth/login.html", active_page="auth"), 200
-
-
-@auth_bp.route("/auth/register", methods=["GET"])
-def register():
-    return render_template("auth/register.html", active_page="auth"), 200
-
-
+# Register auth middleware
+app.before_request(auth_middleware)
 
 
 def test_db_connection():
@@ -52,15 +47,6 @@ def test_db_connection():
 test_db_connection()
 
 
-# Context processor - Tüm template'lere otomatik olarak current_user geçirir
-@app.context_processor
-def inject_user():
-    # TODO: Backend'de session'dan current_user alınacak
-    # from flask import session
-    # current_user = session.get('user') if 'user' in session else None
-    return dict(current_user=None)  # Şimdilik None, backend eklendiğinde session'dan alınacak
-
-
 @app.route("/healthcheck", methods=["GET"])
 def health_check():
     return jsonify({"status": "ok", "datetime": datetime.now().isoformat()}), 200
@@ -73,9 +59,6 @@ def home_page():
     top_platform = get_top_platform_by_sales()
     top_games = get_top_games_by_sales(5)
     platform_percentage = get_platform_sales_percentage()
-    
-    # TODO: Backend'de session'dan current_user alınacak
-    # current_user = session.get('user') if 'user' in session else None
     
     return (
         render_template(
@@ -98,7 +81,7 @@ app.register_blueprint(platforms_bp)
 app.register_blueprint(publishers_bp)
 app.register_blueprint(regions_bp)
 app.register_blueprint(sales_bp)
-app.register_blueprint(auth_bp)  # Geçici auth routes
+app.register_blueprint(auth_bp)
 
 if __name__ == "__main__":
     app.run(host="localhost", port=8080, debug=True)
