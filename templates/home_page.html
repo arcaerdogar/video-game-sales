@@ -1,14 +1,9 @@
-{% extends "base.html" %}
-{% block title %}Video Game Sales • Dashboard{% endblock %}
-
-{% block content %}
-  {% set genre_rows = top_genres if top_genres is defined else [
-    {"genre": "Sports", "total_sales": 315.2},
-    {"genre": "Action", "total_sales": 287.4},
-    {"genre": "Shooter", "total_sales": 198.9},
-    {"genre": "Racing", "total_sales": 162.1},
-    {"genre": "Adventure", "total_sales": 148.7},
-  ] %}
+{% extends "base.html" %} {% block title %}Video Game Sales • Dashboard{%
+endblock %} {% block content %} {% set genre_rows = top_genres if top_genres is
+defined else [ {"genre": "Sports", "total_sales": 315.2}, {"genre": "Action",
+"total_sales": 287.4}, {"genre": "Shooter", "total_sales": 198.9}, {"genre":
+"Racing", "total_sales": 162.1}, {"genre": "Adventure", "total_sales": 148.7}, ]
+%}
 <section
   class="panel"
   style="background: linear-gradient(135deg, #2563eb, #0ea5e9); color: white"
@@ -69,20 +64,20 @@
         <th>Game</th>
         <th>Platform</th>
         <th style="text-align: right">Global Sales (M)</th>
-      <td>
-          <a href="{{ url_for('games.games_show', id=game.game_id) }}" style="text-decoration: none; color: inherit;">
-            {{ game.title }}
-          </a>
-        </td>
-          <a href="{{ url_for('games.games_show', id=game.game_id) }}" style="text-decoration: none; color: inherit;">
-            {{ game.title }}
-          </a>
-        </td>
+      </tr>
     </thead>
+
     <tbody>
       {% for game in top_games %}
       <tr>
-        <td>{{ game.title }}</td>
+        <td>
+          <a
+            href="{{ url_for('games.games_show', id=game.game_id) }}"
+            style="text-decoration: none; color: inherit"
+          >
+            {{ game.title }}
+          </a>
+        </td>
         <td>{{ game.platform_name }}</td>
         <td style="text-align: right">
           {{ "%.1f"|format(game.global_sales) }}
