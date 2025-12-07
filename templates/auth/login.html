@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Login • Video Game Sales{% endblock %}
+
+{% block content %}
+<section class="panel" style="max-width: 450px; margin: 3rem auto;">
+  <div style="text-align: center; margin-bottom: 2rem;">
+    <h1 style="margin: 0.5rem 0; font-size: 1.75rem;">Welcome to Video Game Sales</h1>
+    <p class="muted">Please sign in to your account</p>
+  </div>
+
+  <form method="POST" action="#" style="display: flex; flex-direction: column; gap: 1.25rem;">
+    <label>
+      <span class="eyebrow">Email</span>
+      <input 
+        type="email" 
+        name="email" 
+        placeholder="your.email@example.com" 
+        required 
+        style="width: 100%; margin-top: 0.4rem; padding: 0.75rem; border-radius: 12px; border: 1px solid var(--border); font-size: 1rem;"
+      />
+    </label>
+
+    <label>
+      <span class="eyebrow">Password</span>
+      <input 
+        type="password" 
+        name="password" 
+        placeholder="Enter your password" 
+        required 
+        style="width: 100%; margin-top: 0.4rem; padding: 0.75rem; border-radius: 12px; border: 1px solid var(--border); font-size: 1rem;"
+      />
+    </label>
+
+    <button class="btn btn-primary" type="submit" style="width: 100%; margin-top: 0.5rem;">
+      Sign In
+    </button>
+  </form>
+
+  <div style="text-align: center; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
+    <p class="muted" style="margin: 0 0 0.75rem;">Don't have an account?</p>
+    <a href="{{ url_for('auth.register') }}" class="btn btn-ghost" style="text-decoration: none;">
+      Create Account
+    </a>
+  </div>
+</section>
+{% endblock %}
+

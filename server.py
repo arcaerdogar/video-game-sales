@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, render_template, request, Blueprint, redirect
 from datetime import datetime
 
 from config.db import get_db
@@ -20,6 +20,21 @@ from repositories.stats_repo import (
 app = Flask(__name__)
 app.secret_key = "sfkmglk"
 
+# Geçici auth blueprint
+auth_bp = Blueprint("auth", __name__)
+
+
+@auth_bp.route("/auth/login", methods=["GET"])
+def login():
+    return render_template("auth/login.html", active_page="auth"), 200
+
+
+@auth_bp.route("/auth/register", methods=["GET"])
+def register():
+    return render_template("auth/register.html", active_page="auth"), 200
+
+
+
 
 def test_db_connection():
     with app.app_context():
@@ -37,6 +52,15 @@ def test_db_connection():
 test_db_connection()
 
 
+# Context processor - Tüm template'lere otomatik olarak current_user geçirir
+@app.context_processor
+def inject_user():
+    # TODO: Backend'de session'dan current_user alınacak
+    # from flask import session
+    # current_user = session.get('user') if 'user' in session else None
+    return dict(current_user=None)  # Şimdilik None, backend eklendiğinde session'dan alınacak
+
+
 @app.route("/healthcheck", methods=["GET"])
 def health_check():
     return jsonify({"status": "ok", "datetime": datetime.now().isoformat()}), 200
@@ -49,6 +73,9 @@ def home_page():
     top_platform = get_top_platform_by_sales()
     top_games = get_top_games_by_sales(5)
     platform_percentage = get_platform_sales_percentage()
+    
+    # TODO: Backend'de session'dan current_user alınacak
+    # current_user = session.get('user') if 'user' in session else None
     
     return (
         render_template(
@@ -71,6 +98,7 @@ app.register_blueprint(platforms_bp)
 app.register_blueprint(publishers_bp)
 app.register_blueprint(regions_bp)
 app.register_blueprint(sales_bp)
+app.register_blueprint(auth_bp)  # Geçici auth routes
 
 if __name__ == "__main__":
     app.run(host="localhost", port=8080, debug=True)
