@@ -1,7 +1,30 @@
+# Python
+__pycache__/
+**/__pycache__/
+**/__pycache__/**
+repostories/__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual Environment
 .venv/
+venv/
+ENV/
+env/
 
+# Environment variables
 .env
+.env.local
 
-config/__pycache__/
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
 
-*/__pycache__/
+# OS
+.DS_Store
+Thumbs.db

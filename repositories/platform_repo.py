@@ -26,27 +26,40 @@ def get_all_platforms(limit=50, offset=0, manufacturer_id=None, generation=None,
     db = get_db()
     cursor = db.cursor()
     
-    # Valid sort columns
+    # Valid sort columns - map to actual table columns for JOIN queries
     valid_sort_columns = {
-        'platform_id': 'platform_id',
-        'platform_name': 'platform_name',
-        'release_year': 'release_year',
-        'generation': 'generation',
-        'manufacturer_id': 'manufacturer_id'
+        'platform_id': 'p.platform_id',
+        'platform_name': 'p.platform_name',
+        'release_year': 'p.release_year',
+        'generation': 'p.generation',
+        'manufacturer_id': 'p.manufacturer_id',
+        'manufacturer_name': 'm.manufacturer_name'
     }
     
     # Default to platform_id if invalid
-    sort_column = valid_sort_columns.get(sort_by, 'platform_id')
+    sort_column = valid_sort_columns.get(sort_by, 'p.platform_id')
     sort_order = 'DESC' if sort_order.upper() == 'DESC' else 'ASC'
     
-    query = "SELECT * FROM platforms WHERE 1=1"
+    # Use LEFT JOIN to get manufacturer name
+    query = """
+        SELECT 
+            p.platform_id,
+            p.manufacturer_id,
+            p.platform_name,
+            p.release_year,
+            p.generation,
+            m.manufacturer_name
+        FROM platforms p
+        LEFT JOIN manufacturers m ON p.manufacturer_id = m.manufacturer_id
+        WHERE 1=1
+    """
     params = []
     
     if manufacturer_id:
-        query += " AND manufacturer_id = %s"
+        query += " AND p.manufacturer_id = %s"
         params.append(manufacturer_id)
     if generation:
-        query += " AND generation = %s"
+        query += " AND p.generation = %s"
         params.append(generation)
     
     query += f" ORDER BY {sort_column} {sort_order}"

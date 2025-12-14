@@ -46,7 +46,7 @@
           <option value="platform_name" {% if current_filters.sort_by == 'platform_name' %}selected{% endif %}>Name</option>
           <option value="release_year" {% if current_filters.sort_by == 'release_year' %}selected{% endif %}>Release Year</option>
           <option value="generation" {% if current_filters.sort_by == 'generation' %}selected{% endif %}>Generation</option>
-          <option value="manufacturer_id" {% if current_filters.sort_by == 'manufacturer_id' %}selected{% endif %}>Manufacturer ID</option>
+          <option value="manufacturer_name" {% if current_filters.sort_by == 'manufacturer_name' %}selected{% endif %}>Manufacturer</option>
         </select>
       </label>
       <label>
@@ -112,16 +112,16 @@
           </a>
         </th>
         <th>
-          {% set next_sort_order = 'DESC' if current_filters.sort_by == 'manufacturer_id' and current_filters.sort_order == 'ASC' else 'ASC' %}
+          {% set next_sort_order = 'DESC' if current_filters.sort_by == 'manufacturer_name' and current_filters.sort_order == 'ASC' else 'ASC' %}
           <a href="{{ url_for('platforms.platforms_index', 
             manufacturer_id=current_filters.manufacturer_id if current_filters.manufacturer_id else None,
             generation=current_filters.generation if current_filters.generation else None,
-            sort_by='manufacturer_id',
+            sort_by='manufacturer_name',
             sort_order=next_sort_order,
             page=1) }}"
             style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 0.25rem;">
-            Manufacturer ID
-            {% if current_filters.sort_by == 'manufacturer_id' %}
+            Manufacturer
+            {% if current_filters.sort_by == 'manufacturer_name' %}
               <span>{{ '↓' if current_filters.sort_order == 'DESC' else '↑' }}</span>
             {% endif %}
           </a>
@@ -138,7 +138,7 @@
         </td>
         <td>{{ platform.release_year if platform.release_year else 'N/A' }}</td>
         <td>{{ platform.generation if platform.generation else 'N/A' }}</td>
-        <td>{{ platform.manufacturer_id if platform.manufacturer_id else 'N/A' }}</td>
+        <td>{{ platform.manufacturer_name if platform.manufacturer_name else 'N/A' }}</td>
       </tr>
       {% endfor %}
     </tbody>
