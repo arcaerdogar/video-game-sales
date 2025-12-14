@@ -1,8 +1,84 @@
+import re
 from flask import url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from config.db import get_db
 from auth.jwt import sign_auth_token
+
+
+def _validate_email(email: str) -> tuple[bool, str]:
+    """
+    Validate email format.
+    Returns: (is_valid, error_message)
+    """
+    if not email:
+        return False, "Email is required."
+    
+    # Basic email regex pattern
+    email_pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+    
+    if not re.match(email_pattern, email):
+        return False, "Please enter a valid email address."
+    
+    # Check length
+    if len(email) > 255:
+        return False, "Email address is too long (maximum 255 characters)."
+    
+    return True, ""
+
+
+def _validate_password(password: str) -> tuple[bool, str]:
+    """
+    Validate password strength.
+    Requirements:
+    - Minimum 8 characters
+    - At least one uppercase letter
+    - At least one lowercase letter
+    - At least one number
+    Returns: (is_valid, error_message)
+    """
+    if not password:
+        return False, "Password is required."
+    
+    if len(password) < 8:
+        return False, "Password must be at least 8 characters long."
+    
+    if len(password) > 128:
+        return False, "Password is too long (maximum 128 characters)."
+    
+    if not re.search(r'[A-Z]', password):
+        return False, "Password must contain at least one uppercase letter."
+    
+    if not re.search(r'[a-z]', password):
+        return False, "Password must contain at least one lowercase letter."
+    
+    if not re.search(r'\d', password):
+        return False, "Password must contain at least one number."
+    
+    return True, ""
+
+
+def _validate_username(username: str) -> tuple[bool, str]:
+    """
+    Validate username.
+    Requirements:
+    - 3-30 characters
+    - Alphanumeric and underscore only
+    Returns: (is_valid, error_message)
+    """
+    if not username:
+        return False, "Username is required."
+    
+    if len(username) < 3:
+        return False, "Username must be at least 3 characters long."
+    
+    if len(username) > 30:
+        return False, "Username is too long (maximum 30 characters)."
+    
+    if not re.match(r'^[a-zA-Z0-9_]+$', username):
+        return False, "Username can only contain letters, numbers, and underscores."
+    
+    return True, ""
 
 
 def _get_user_by_identifier(identifier: str):
@@ -38,6 +114,17 @@ def handle_auth_action(form):
                     "token": None
                 }
 
+            # If identifier looks like an email, validate it
+            if "@" in identifier:
+                is_valid, error_msg = _validate_email(identifier)
+                if not is_valid:
+                    return {
+                        "status": "error",
+                        "message": error_msg,
+                        "redirect": url_for("auth.auth_login"),
+                        "token": None
+                    }
+
             user = _get_user_by_identifier(identifier)
             if not user:
                 return {
@@ -68,11 +155,43 @@ def handle_auth_action(form):
             username = (form.get("username") or "").strip()
             email = (form.get("email") or "").strip()
             password = (form.get("password") or "").strip()
+            confirm_password = (form.get("confirm_password") or "").strip()
 
-            if not username or not email or not password:
+            # Validate username
+            is_valid, error_msg = _validate_username(username)
+            if not is_valid:
                 return {
                     "status": "error",
-                    "message": "Username, email, and password are required.",
+                    "message": error_msg,
+                    "redirect": url_for("auth.auth_register"),
+                    "token": None
+                }
+
+            # Validate email
+            is_valid, error_msg = _validate_email(email)
+            if not is_valid:
+                return {
+                    "status": "error",
+                    "message": error_msg,
+                    "redirect": url_for("auth.auth_register"),
+                    "token": None
+                }
+
+            # Validate password
+            is_valid, error_msg = _validate_password(password)
+            if not is_valid:
+                return {
+                    "status": "error",
+                    "message": error_msg,
+                    "redirect": url_for("auth.auth_register"),
+                    "token": None
+                }
+
+            # Check password confirmation
+            if password != confirm_password:
+                return {
+                    "status": "error",
+                    "message": "Passwords do not match.",
                     "redirect": url_for("auth.auth_register"),
                     "token": None
                 }
