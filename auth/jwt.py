@@ -26,7 +26,7 @@ def _exp_hours() -> int:
 def sign_auth_token(user_id: int, username: str, is_admin: bool) -> str:
     now = datetime.now(timezone.utc)
     payload = {
-        "sub": user_id,
+        "sub": str(user_id),  # JWT sub claim must be a string
         "username": username,
         "is_admin": is_admin,
         "iat": now,
@@ -36,4 +36,34 @@ def sign_auth_token(user_id: int, username: str, is_admin: bool) -> str:
 
 
 def verify_auth_token(token: str):
-    return jwt.decode(token, _secret(), algorithms=[ALGORITHM])
+    """
+    Verify and decode JWT token.
+    Note: PyJWT 2.10.0+ requires 'sub' claim to be a string.
+    Old tokens with integer 'sub' will raise InvalidTokenError.
+    We disable sub verification to handle old tokens, but this is not recommended for production.
+    """
+    try:
+        # Try normal decode first (for new tokens with string 'sub')
+        return jwt.decode(token, _secret(), algorithms=[ALGORITHM])
+    except jwt.InvalidTokenError as e:
+        error_str = str(e).lower()
+        # If error is about subject type, try decoding without sub verification
+        if "subject must be a string" in error_str or ("subject" in error_str and "string" in error_str):
+            # Decode without verifying sub claim (for backward compatibility with old tokens)
+            # This allows old tokens with integer 'sub' to be decoded
+            # Note: This is a temporary workaround. Users should re-login to get new tokens.
+            try:
+                decoded = jwt.decode(
+                    token, 
+                    _secret(), 
+                    algorithms=[ALGORITHM],
+                    options={"verify_sub": False}
+                )
+                # Convert integer sub to string for consistency
+                if isinstance(decoded.get("sub"), int):
+                    decoded["sub"] = str(decoded["sub"])
+                return decoded
+            except Exception:
+                # If still fails, raise original error
+                raise jwt.InvalidTokenError("Token format is outdated. Please login again.")
+        raise
