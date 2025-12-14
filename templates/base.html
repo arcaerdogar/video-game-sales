@@ -219,6 +219,25 @@
             >Sales</a
           >
         </nav>
+        {% if current_user and current_user.username %}
+        <div class="user-info">
+          <span class="user-name">Hoşgeldin, {{ current_user.username }}</span>
+          <form
+            method="POST"
+            action="{{ url_for('auth.auth_action_handler') }}"
+            style="display: inline"
+          >
+            <input type="hidden" name="action" value="LOGOUT" />
+            <button
+              type="submit"
+              class="btn btn-ghost"
+              style="padding: 0.5rem 1rem; font-size: 0.9rem"
+            >
+              Logout
+            </button>
+          </form>
+        </div>
+        {% else %}
         <div class="auth-buttons">
           <a
             href="{{ url_for('auth.auth_login') }}"
@@ -233,6 +252,7 @@
             >Register</a
           >
         </div>
+        {% endif %}
       </div>
     </header>
     <div class="app-shell">
