@@ -46,6 +46,9 @@
     style="display: flex; flex-direction: column; gap: 1.25rem"
   >
     <input type="hidden" name="action" value="LOGIN" />
+    {% if next_url %}
+    <input type="hidden" name="next" value="{{ next_url }}" />
+    {% endif %}
     <label>
       <span class="eyebrow">Email or Username</span>
       <input

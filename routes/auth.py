@@ -20,7 +20,8 @@ def _cookie_settings():
 
 @auth_bp.route("/login", methods=["GET"])
 def auth_login():
-    return render_template("auth/login.html")
+    next_url = request.args.get("next")
+    return render_template("auth/login.html", next_url=next_url)
 
 
 @auth_bp.route("/register", methods=["GET"])

@@ -1,4 +1,5 @@
 import re
+from urllib.parse import urlparse
 from flask import url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -105,12 +106,16 @@ def handle_auth_action(form):
         case "LOGIN":
             identifier = (form.get("username") or form.get("email") or "").strip()
             password = (form.get("password") or "").strip()
+            next_url = form.get("next", "").strip()
 
             if not identifier or not password:
+                redirect_url = url_for("auth.auth_login")
+                if next_url:
+                    redirect_url = f"{redirect_url}?next={next_url}"
                 return {
                     "status": "error",
                     "message": "Username/email and password are required.",
-                    "redirect": url_for("auth.auth_login"),
+                    "redirect": redirect_url,
                     "token": None
                 }
 
@@ -118,36 +123,60 @@ def handle_auth_action(form):
             if "@" in identifier:
                 is_valid, error_msg = _validate_email(identifier)
                 if not is_valid:
+                    redirect_url = url_for("auth.auth_login")
+                    if next_url:
+                        redirect_url = f"{redirect_url}?next={next_url}"
                     return {
                         "status": "error",
                         "message": error_msg,
-                        "redirect": url_for("auth.auth_login"),
+                        "redirect": redirect_url,
                         "token": None
                     }
 
             user = _get_user_by_identifier(identifier)
             if not user:
+                redirect_url = url_for("auth.auth_login")
+                if next_url:
+                    redirect_url = f"{redirect_url}?next={next_url}"
                 return {
                     "status": "error",
                     "message": "Invalid credentials.",
-                    "redirect": url_for("auth.auth_login"),
+                    "redirect": redirect_url,
                     "token": None
                 }
 
             user_id, username, email, password_hash, is_admin = user
             if not check_password_hash(password_hash, password):
+                redirect_url = url_for("auth.auth_login")
+                if next_url:
+                    redirect_url = f"{redirect_url}?next={next_url}"
                 return {
                     "status": "error",
                     "message": "Invalid credentials.",
-                    "redirect": url_for("auth.auth_login"),
+                    "redirect": redirect_url,
                     "token": None
                 }
 
             token = sign_auth_token(user_id, username, is_admin)
+            
+            # Redirect to next URL if provided and safe, otherwise home page
+            if next_url:
+                # Security check: only allow relative URLs (starting with /)
+                # Prevent open redirect vulnerabilities
+                parsed = urlparse(next_url)
+                if parsed.netloc:  # Has domain (external URL) - not allowed
+                    redirect_url = url_for("home_page")
+                elif next_url.startswith("/"):
+                    redirect_url = next_url
+                else:
+                    redirect_url = url_for("home_page")
+            else:
+                redirect_url = url_for("home_page")
+            
             return {
                 "status": "success",
                 "message": f"Welcome back, {username}!",
-                "redirect": url_for("home_page"),
+                "redirect": redirect_url,
                 "token": token
             }
 
