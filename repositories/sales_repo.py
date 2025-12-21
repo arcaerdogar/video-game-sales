@@ -127,6 +127,10 @@ def create_sales(
     other_sales=None,
     global_sales=None,
 ):
+    """
+    Create a new sales record.
+    NOTE: This function does NOT commit. Caller must handle transaction.
+    """
     db = get_db()
     cursor = db.cursor()
     cursor.execute(
@@ -145,7 +149,6 @@ def create_sales(
         (game_id, na_sales, eu_sales, jp_sales, other_sales, global_sales),
     )
     new_id = cursor.fetchone()[0]
-    db.commit()
     cursor.close()
     return new_id
 
@@ -159,6 +162,10 @@ def update_sales(
     other_sales=None,
     global_sales=None,
 ):
+    """
+    Update an existing sales record.
+    NOTE: This function does NOT commit. Caller must handle transaction.
+    """
     db = get_db()
     cursor = db.cursor()
     cursor.execute(
@@ -174,7 +181,6 @@ def update_sales(
         """,
         (game_id, na_sales, eu_sales, jp_sales, other_sales, global_sales, sales_id),
     )
-    db.commit()
     cursor.close()
 
 

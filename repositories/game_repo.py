@@ -25,6 +25,7 @@ def get_game_by_id(game_id):
 def create_game(title, genre, release_year, platform_id=None, publisher_id=None):
     """
     Insert a new game and return its generated game_id.
+    NOTE: This function does NOT commit. Caller must handle transaction.
     """
     db = get_db()
     cursor = db.cursor()
@@ -37,7 +38,6 @@ def create_game(title, genre, release_year, platform_id=None, publisher_id=None)
         (title, genre, release_year, platform_id, publisher_id),
     )
     new_id = cursor.fetchone()[0]
-    db.commit()
     cursor.close()
     return new_id
 
@@ -45,6 +45,7 @@ def create_game(title, genre, release_year, platform_id=None, publisher_id=None)
 def update_game(game_id, title, genre, release_year, platform_id=None, publisher_id=None):
     """
     Update an existing game.
+    NOTE: This function does NOT commit. Caller must handle transaction.
     """
     db = get_db()
     cursor = db.cursor()
@@ -60,19 +61,22 @@ def update_game(game_id, title, genre, release_year, platform_id=None, publisher
         """,
         (title, genre, release_year, platform_id, publisher_id, game_id),
     )
-    db.commit()
     cursor.close()
 
 
 def delete_game(game_id):
     """
-    Delete a game by id.
+    Delete a game by id (and related sales).
+    NOTE: This function does NOT commit. Caller must handle transaction.
     """
     db = get_db()
     cursor = db.cursor()
-    cursor.execute("DELETE FROM sales WHERE game_id = %s;", (game_id,))
-    cursor.execute("DELETE FROM games WHERE game_id = %s;", (game_id,))
-    db.commit()
+    try:
+        cursor.execute("DELETE FROM sales WHERE game_id = %s;", (game_id,))
+        cursor.execute("DELETE FROM games WHERE game_id = %s;", (game_id,))
+    except Exception as e:
+        cursor.close()
+        raise
     cursor.close()
 
 
@@ -80,6 +84,7 @@ def duplicate_game(game_id):
     """
     Duplicate a game row and return the new game_id.
     Note: this does not duplicate related sales rows.
+    NOTE: This function does NOT commit. Caller must handle transaction.
     """
     db = get_db()
     cursor = db.cursor()
@@ -94,7 +99,6 @@ def duplicate_game(game_id):
         (game_id,),
     )
     new_id = cursor.fetchone()[0]
-    db.commit()
     cursor.close()
     return new_id
 
