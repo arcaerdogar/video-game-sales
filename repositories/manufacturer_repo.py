@@ -2,7 +2,7 @@ from config.db import get_db
 from models.manufacturer import Manufacturer
 
 
-def get_manufacturers_count(headquarters_region_id=None):
+def get_manufacturers_count(headquarters_region_id=None, search=None):
     db = get_db()
     cursor = db.cursor()
     
@@ -12,6 +12,10 @@ def get_manufacturers_count(headquarters_region_id=None):
     if headquarters_region_id:
         query += " AND headquarters_region_id = %s"
         params.append(headquarters_region_id)
+    if search:
+        query += " AND manufacturer_name ILIKE %s"
+        search_pattern = f"%{search}%"
+        params.append(search_pattern)
     
     cursor.execute(query, tuple(params))
     count = cursor.fetchone()[0]
@@ -19,7 +23,7 @@ def get_manufacturers_count(headquarters_region_id=None):
     return count
 
 
-def get_all_manufacturers(limit=50, offset=0, headquarters_region_id=None, sort_by='manufacturer_id', sort_order='ASC'):
+def get_all_manufacturers(limit=50, offset=0, headquarters_region_id=None, search=None, sort_by='manufacturer_id', sort_order='ASC'):
     db = get_db()
     cursor = db.cursor()
     
@@ -42,6 +46,10 @@ def get_all_manufacturers(limit=50, offset=0, headquarters_region_id=None, sort_
     if headquarters_region_id:
         query += " AND headquarters_region_id = %s"
         params.append(headquarters_region_id)
+    if search:
+        query += " AND manufacturer_name ILIKE %s"
+        search_pattern = f"%{search}%"
+        params.append(search_pattern)
     
     query += f" ORDER BY {sort_column} {sort_order}"
     query += " LIMIT %s OFFSET %s"

@@ -20,13 +20,14 @@ def games_index():
     platform_id = request.args.get('platform_id', type=int)
     genre = request.args.get('genre', type=str)
     publisher_id = request.args.get('publisher_id', type=int)
+    search = request.args.get('search', type=str)
     
     # Get sort parameters
     sort_by = request.args.get('sort_by', 'game_id', type=str)
     sort_order = request.args.get('sort_order', 'ASC', type=str)
     
     # Get counts with filters
-    total_count = get_games_count(platform_id=platform_id, genre=genre, publisher_id=publisher_id)
+    total_count = get_games_count(platform_id=platform_id, genre=genre, publisher_id=publisher_id, search=search)
     total_pages = math.ceil(total_count / ITEMS_PER_PAGE) if total_count > 0 else 1
     offset = (page - 1) * ITEMS_PER_PAGE
     
@@ -37,6 +38,7 @@ def games_index():
         platform_id=platform_id,
         genre=genre,
         publisher_id=publisher_id,
+        search=search,
         sort_by=sort_by,
         sort_order=sort_order
     )
@@ -60,6 +62,7 @@ def games_index():
             'platform_id': platform_id,
             'genre': genre,
             'publisher_id': publisher_id,
+            'search': search,
             'sort_by': sort_by,
             'sort_order': sort_order
         }

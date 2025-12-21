@@ -2,16 +2,20 @@ from config.db import get_db
 from models.Publishers import Publishers
 
 
-def get_publishers_count(headquarters_region_id=None):
+def get_publishers_count(headquarters_region_id=None, search=None):
     db = get_db()
     cursor = db.cursor()
     
-    query = "SELECT COUNT(*) FROM publishers WHERE 1=1"
+    query = "SELECT COUNT(*) FROM publishers pub WHERE 1=1"
     params = []
     
     if headquarters_region_id:
-        query += " AND headquarters_region_id = %s"
+        query += " AND pub.headquarters_region_id = %s"
         params.append(headquarters_region_id)
+    if search:
+        query += " AND pub.publisher_name ILIKE %s"
+        search_pattern = f"%{search}%"
+        params.append(search_pattern)
     
     cursor.execute(query, tuple(params))
     count = cursor.fetchone()[0]
@@ -19,7 +23,7 @@ def get_publishers_count(headquarters_region_id=None):
     return count
 
 
-def get_all_publishers(limit=50, offset=0, headquarters_region_id=None, sort_by='publisher_id', sort_order='ASC'):
+def get_all_publishers(limit=50, offset=0, headquarters_region_id=None, search=None, sort_by='publisher_id', sort_order='ASC'):
     db = get_db()
     cursor = db.cursor()
     
@@ -54,6 +58,10 @@ def get_all_publishers(limit=50, offset=0, headquarters_region_id=None, sort_by=
     if headquarters_region_id:
         query += " AND pub.headquarters_region_id = %s"
         params.append(headquarters_region_id)
+    if search:
+        query += " AND pub.publisher_name ILIKE %s"
+        search_pattern = f"%{search}%"
+        params.append(search_pattern)
     
     query += f" ORDER BY {sort_column} {sort_order}"
     query += " LIMIT %s OFFSET %s"

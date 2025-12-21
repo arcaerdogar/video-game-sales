@@ -12,6 +12,16 @@
 
   <form method="GET" action="{{ url_for('games.games_index') }}" style="margin-bottom: 1rem">
     <div class="grid">
+      <label style="grid-column: span 2;">
+        <span class="eyebrow">Search</span>
+        <input 
+          type="text" 
+          name="search" 
+          placeholder="Search by title or genre..." 
+          value="{{ current_filters.search if current_filters.search else '' }}"
+          style="width: 100%; margin-top: 0.4rem; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border);"
+        />
+      </label>
       <label>
         <span class="eyebrow">Platform</span>
         <select name="platform_id" style="width: 100%; margin-top: 0.4rem; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border);">
@@ -86,6 +96,7 @@
             platform_id=current_filters.platform_id if current_filters.platform_id else None,
             genre=current_filters.genre if current_filters.genre else None,
             publisher_id=current_filters.publisher_id if current_filters.publisher_id else None,
+            search=current_filters.search if current_filters.search else None,
             sort_by='title',
             sort_order=next_sort_order,
             page=1) }}" 
@@ -216,6 +227,7 @@
           platform_id=current_filters.platform_id if current_filters.platform_id else None,
           genre=current_filters.genre if current_filters.genre else None,
           publisher_id=current_filters.publisher_id if current_filters.publisher_id else None,
+          search=current_filters.search if current_filters.search else None,
           sort_by=current_filters.sort_by if current_filters.sort_by else None,
           sort_order=current_filters.sort_order if current_filters.sort_order else None) }}"
         class="btn btn-ghost"
@@ -231,6 +243,7 @@
           platform_id=current_filters.platform_id if current_filters.platform_id else None,
           genre=current_filters.genre if current_filters.genre else None,
           publisher_id=current_filters.publisher_id if current_filters.publisher_id else None,
+          search=current_filters.search if current_filters.search else None,
           sort_by=current_filters.sort_by if current_filters.sort_by else None,
           sort_order=current_filters.sort_order if current_filters.sort_order else None) }}"
         class="btn btn-ghost"

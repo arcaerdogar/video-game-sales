@@ -17,13 +17,14 @@ def publishers_index():
     
     # Get filter parameters
     headquarters_region_id = request.args.get('headquarters_region_id', type=int)
+    search = request.args.get('search', type=str)
     
     # Get sort parameters
     sort_by = request.args.get('sort_by', 'publisher_id', type=str)
     sort_order = request.args.get('sort_order', 'ASC', type=str)
     
     # Get counts with filters
-    total_count = get_publishers_count(headquarters_region_id=headquarters_region_id)
+    total_count = get_publishers_count(headquarters_region_id=headquarters_region_id, search=search)
     total_pages = math.ceil(total_count / ITEMS_PER_PAGE) if total_count > 0 else 1
     offset = (page - 1) * ITEMS_PER_PAGE
     
@@ -32,6 +33,7 @@ def publishers_index():
         limit=ITEMS_PER_PAGE,
         offset=offset,
         headquarters_region_id=headquarters_region_id,
+        search=search,
         sort_by=sort_by,
         sort_order=sort_order
     )
@@ -49,6 +51,7 @@ def publishers_index():
         regions=regions,
         current_filters={
             'headquarters_region_id': headquarters_region_id,
+            'search': search,
             'sort_by': sort_by,
             'sort_order': sort_order
         }

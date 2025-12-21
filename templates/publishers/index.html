@@ -13,6 +13,16 @@
 
   <form method="GET" action="{{ url_for('publishers.publishers_index') }}" style="margin-bottom: 1rem">
     <div class="grid">
+      <label style="grid-column: span 2;">
+        <span class="eyebrow">Search</span>
+        <input 
+          type="text" 
+          name="search" 
+          placeholder="Search by publisher name..." 
+          value="{{ current_filters.search if current_filters.search else '' }}"
+          style="width: 100%; margin-top: 0.4rem; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border);"
+        />
+      </label>
       <label>
         <span class="eyebrow">Headquarters Region</span>
         <select name="headquarters_region_id" style="width: 100%; margin-top: 0.4rem; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border);">
@@ -56,6 +66,7 @@
           {% set next_sort_order = 'DESC' if current_filters.sort_by == 'publisher_name' and current_filters.sort_order == 'ASC' else 'ASC' %}
           <a href="{{ url_for('publishers.publishers_index', 
             headquarters_region_id=current_filters.headquarters_region_id if current_filters.headquarters_region_id else None,
+            search=current_filters.search if current_filters.search else None,
             sort_by='publisher_name',
             sort_order=next_sort_order,
             page=1) }}"
@@ -135,6 +146,7 @@
         href="{{ url_for('publishers.publishers_index', 
           page=current_page - 1,
           headquarters_region_id=current_filters.headquarters_region_id if current_filters.headquarters_region_id else None,
+          search=current_filters.search if current_filters.search else None,
           sort_by=current_filters.sort_by if current_filters.sort_by else None,
           sort_order=current_filters.sort_order if current_filters.sort_order else None) }}"
         class="btn btn-ghost"
@@ -148,6 +160,7 @@
         href="{{ url_for('publishers.publishers_index', 
           page=current_page + 1,
           headquarters_region_id=current_filters.headquarters_region_id if current_filters.headquarters_region_id else None,
+          search=current_filters.search if current_filters.search else None,
           sort_by=current_filters.sort_by if current_filters.sort_by else None,
           sort_order=current_filters.sort_order if current_filters.sort_order else None) }}"
         class="btn btn-ghost"

@@ -2,19 +2,23 @@ from config.db import get_db
 from models.platform import Platform
 
 
-def get_platforms_count(manufacturer_id=None, generation=None):
+def get_platforms_count(manufacturer_id=None, generation=None, search=None):
     db = get_db()
     cursor = db.cursor()
     
-    query = "SELECT COUNT(*) FROM platforms WHERE 1=1"
+    query = "SELECT COUNT(*) FROM platforms p WHERE 1=1"
     params = []
     
     if manufacturer_id:
-        query += " AND manufacturer_id = %s"
+        query += " AND p.manufacturer_id = %s"
         params.append(manufacturer_id)
     if generation:
-        query += " AND generation = %s"
+        query += " AND p.generation = %s"
         params.append(generation)
+    if search:
+        query += " AND p.platform_name ILIKE %s"
+        search_pattern = f"%{search}%"
+        params.append(search_pattern)
     
     cursor.execute(query, tuple(params))
     count = cursor.fetchone()[0]
@@ -22,7 +26,7 @@ def get_platforms_count(manufacturer_id=None, generation=None):
     return count
 
 
-def get_all_platforms(limit=50, offset=0, manufacturer_id=None, generation=None, sort_by='platform_id', sort_order='ASC'):
+def get_all_platforms(limit=50, offset=0, manufacturer_id=None, generation=None, search=None, sort_by='platform_id', sort_order='ASC'):
     db = get_db()
     cursor = db.cursor()
     
@@ -61,6 +65,10 @@ def get_all_platforms(limit=50, offset=0, manufacturer_id=None, generation=None,
     if generation:
         query += " AND p.generation = %s"
         params.append(generation)
+    if search:
+        query += " AND p.platform_name ILIKE %s"
+        search_pattern = f"%{search}%"
+        params.append(search_pattern)
     
     query += f" ORDER BY {sort_column} {sort_order}"
     query += " LIMIT %s OFFSET %s"

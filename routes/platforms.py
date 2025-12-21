@@ -18,13 +18,14 @@ def platforms_index():
     # Get filter parameters
     manufacturer_id = request.args.get('manufacturer_id', type=int)
     generation = request.args.get('generation', type=int)
+    search = request.args.get('search', type=str)
     
     # Get sort parameters
     sort_by = request.args.get('sort_by', 'platform_id', type=str)
     sort_order = request.args.get('sort_order', 'ASC', type=str)
     
     # Get counts with filters
-    total_count = get_platforms_count(manufacturer_id=manufacturer_id, generation=generation)
+    total_count = get_platforms_count(manufacturer_id=manufacturer_id, generation=generation, search=search)
     total_pages = math.ceil(total_count / ITEMS_PER_PAGE) if total_count > 0 else 1
     offset = (page - 1) * ITEMS_PER_PAGE
     
@@ -34,6 +35,7 @@ def platforms_index():
         offset=offset,
         manufacturer_id=manufacturer_id,
         generation=generation,
+        search=search,
         sort_by=sort_by,
         sort_order=sort_order
     )
@@ -54,6 +56,7 @@ def platforms_index():
         current_filters={
             'manufacturer_id': manufacturer_id,
             'generation': generation,
+            'search': search,
             'sort_by': sort_by,
             'sort_order': sort_order
         }

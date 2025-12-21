@@ -99,7 +99,7 @@ def duplicate_game(game_id):
     return new_id
 
 
-def get_games_count(platform_id=None, genre=None, publisher_id=None):
+def get_games_count(platform_id=None, genre=None, publisher_id=None, search=None):
     db = get_db()
     cursor = db.cursor()
     
@@ -115,6 +115,10 @@ def get_games_count(platform_id=None, genre=None, publisher_id=None):
     if publisher_id:
         query += " AND g.publisher_id = %s"
         params.append(publisher_id)
+    if search:
+        query += " AND (g.title ILIKE %s OR g.genre ILIKE %s)"
+        search_pattern = f"%{search}%"
+        params.extend([search_pattern, search_pattern])
     
     cursor.execute(query, tuple(params))
     count = cursor.fetchone()[0]
@@ -122,7 +126,7 @@ def get_games_count(platform_id=None, genre=None, publisher_id=None):
     return count
 
 
-def get_all_games_with_details(limit=50, offset=0, platform_id=None, genre=None, publisher_id=None, sort_by='game_id', sort_order='ASC'):
+def get_all_games_with_details(limit=50, offset=0, platform_id=None, genre=None, publisher_id=None, search=None, sort_by='game_id', sort_order='ASC'):
     db = get_db()
     cursor = db.cursor()
     
@@ -170,6 +174,10 @@ def get_all_games_with_details(limit=50, offset=0, platform_id=None, genre=None,
     if publisher_id:
         query += " AND g.publisher_id = %s"
         params.append(publisher_id)
+    if search:
+        query += " AND (g.title ILIKE %s OR g.genre ILIKE %s)"
+        search_pattern = f"%{search}%"
+        params.extend([search_pattern, search_pattern])
     
     query += f" ORDER BY {sort_column} {sort_order}"
     query += " LIMIT %s OFFSET %s"
