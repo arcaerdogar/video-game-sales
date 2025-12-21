@@ -227,9 +227,31 @@ def handle_auth_action(form):
 
             hashed = generate_password_hash(password)
 
+            # Transaction: Check for duplicates and insert user atomically
             db = get_db()
             cur = db.cursor()
             try:
+                # Check if username or email already exists
+                cur.execute(
+                    """
+                    SELECT user_id FROM users
+                    WHERE username = %s OR email = %s
+                    LIMIT 1
+                    """,
+                    (username, email),
+                )
+                existing_user = cur.fetchone()
+                
+                if existing_user:
+                    db.rollback()
+                    return {
+                        "status": "error",
+                        "message": "Username or email already exists.",
+                        "redirect": url_for("auth.auth_register"),
+                        "token": None
+                    }
+                
+                # Insert new user
                 cur.execute(
                     """
                     INSERT INTO users (username, email, password_hash)
@@ -242,15 +264,23 @@ def handle_auth_action(form):
                 db.commit()
             except Exception as e:
                 db.rollback()
-                cur.close()
+                # Check if it's a unique constraint violation
+                error_str = str(e).lower()
+                if "unique" in error_str or "duplicate" in error_str:
+                    return {
+                        "status": "error",
+                        "message": "Username or email already exists.",
+                        "redirect": url_for("auth.auth_register"),
+                        "token": None
+                    }
                 return {
                     "status": "error",
                     "message": f"Could not register user: {str(e)}",
                     "redirect": url_for("auth.auth_register"),
                     "token": None
                 }
-
-            cur.close()
+            finally:
+                cur.close()
 
             token = sign_auth_token(user_id, username, is_admin)
             return {
