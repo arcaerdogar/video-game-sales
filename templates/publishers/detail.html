@@ -6,7 +6,10 @@
     <div>
       <p class="eyebrow">Publisher Details</p>
       <h1 style="margin: 0.25rem 0">{{ publisher.publisher_name }}</h1>
-      <p class="muted">Game publisher</p>
+      <p class="muted" style="margin-bottom: 0.5rem">Game publisher</p>
+      <p class="muted" style="max-width: 600px; line-height: 1.5">
+        Complete information about this game publisher including founding year, website, and headquarters region. This publisher has released multiple games across various platforms and genres, contributing to the gaming industry's growth.
+      </p>
     </div>
     <div style="display: flex; gap: 0.75rem; flex-wrap: wrap">
       <a class="btn btn-ghost" href="{{ url_for('publishers.publishers_edit', id=publisher.publisher_id) }}">Edit</a>

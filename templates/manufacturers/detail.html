@@ -6,7 +6,10 @@
     <div>
       <p class="eyebrow">Manufacturer Details</p>
       <h1 style="margin: 0.25rem 0">{{ manufacturer.manufacturer_name }}</h1>
-      <p class="muted">Game console manufacturer</p>
+      <p class="muted" style="margin-bottom: 0.5rem">Game console manufacturer</p>
+      <p class="muted" style="max-width: 600px; line-height: 1.5">
+        Complete information about this gaming console manufacturer including founding year, number of employees, and headquarters region. This manufacturer has developed multiple gaming platforms that have shaped the industry.
+      </p>
     </div>
     <div style="display: flex; gap: 0.75rem; flex-wrap: wrap">
       <a class="btn btn-ghost" href="{{ url_for('manufacturers.manufacturers_edit', id=manufacturer.manufacturer_id) }}">Edit</a>

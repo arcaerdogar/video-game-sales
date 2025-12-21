@@ -5,9 +5,12 @@ endblock %} {% block content %}
     <div>
       <p class="eyebrow">Game Details</p>
       <h1 style="margin: 0.25rem 0">{{ game.title }}</h1>
-      <p class="muted">
+      <p class="muted" style="margin-bottom: 0.5rem">
         {{ game.genre }} • {{ game.platform_name }} • {{ game.release_year if
         game.release_year else 'N/A' }}
+      </p>
+      <p class="muted" style="max-width: 600px; line-height: 1.5">
+        Complete information about this game including platform details, publisher information, and regional sales breakdown. Explore the game's performance across different markets and learn more about the platform and publisher behind this title.
       </p>
     </div>
     <div style="display: flex; gap: 0.75rem; flex-wrap: wrap">

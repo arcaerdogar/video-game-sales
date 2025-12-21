@@ -6,7 +6,10 @@
     <div>
       <p class="eyebrow">Sales Details</p>
       <h1 style="margin: 0.25rem 0">Sales Record #{{ sales.sales_id }}</h1>
-      <p class="muted">Game sales data</p>
+      <p class="muted" style="margin-bottom: 0.5rem">Game sales data</p>
+      <p class="muted" style="max-width: 600px; line-height: 1.5">
+        Complete sales information for this game including regional breakdowns (North America, Europe, Japan, Other) and global sales figures. All sales figures are displayed in millions of units, providing insight into the game's performance across different markets.
+      </p>
     </div>
     <div style="display: flex; gap: 0.75rem; flex-wrap: wrap">
       <a class="btn btn-ghost" href="{{ url_for('sales.sales_edit', id=sales.sales_id) }}">Edit</a>
