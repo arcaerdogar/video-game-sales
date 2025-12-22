@@ -1,16 +1,16 @@
 {% extends "base.html" %}
 
-{% block title %}Bölge Düzenle • Video Game Sales{% endblock %}
+{% block title %}Edit Region • Video Game Sales{% endblock %}
 
 {% block content %}
   <section class="panel">
     <div class="panel-header">
       <div>
-        <p class="eyebrow">Yönetim</p>
-        <h1 style="margin: 0.25rem 0;">Bölge Düzenle</h1>
-        <p class="muted">Bölge bilgilerini düzenleyin veya silin.</p>
+        <p class="eyebrow">Management</p>
+        <h1 style="margin: 0.25rem 0;">Edit Region</h1>
+        <p class="muted">Edit or delete region information.</p>
       </div>
-      <a class="btn btn-ghost" href="{{ url_for('regions.regions_index') }}">← Listeye dön</a>
+      <a class="btn btn-ghost" href="{{ url_for('regions.regions_index') }}">← Back to List</a>
     </div>
 
     {% if region %}
@@ -20,35 +20,34 @@
 
       <div class="grid">
         <label>
-          <span class="eyebrow">Bölge Adı *</span>
+          <span class="eyebrow">Region Name *</span>
           <input type="text" name="region_name" value="{{ region.region_name }}" placeholder="Region Name" required style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
         </label>
         <label>
-          <span class="eyebrow">Kıta *</span>
+          <span class="eyebrow">Continent *</span>
           <input type="text" name="continent" value="{{ region.continent }}" placeholder="Continent" required style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
         </label>
         <label>
-          <span class="eyebrow">Para Birimi *</span>
+          <span class="eyebrow">Currency *</span>
           <input type="text" name="currency" value="{{ region.currency }}" placeholder="Currency" required style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
         </label>
       </div>
 
       <div style="display:flex; gap:0.75rem; margin-top:1.5rem; align-items:center; flex-wrap:wrap;">
-        <button class="btn btn-primary" type="submit">Güncelle</button>
-        <a class="btn btn-ghost" href="{{ url_for('regions.regions_index') }}" style="text-decoration:none;">İptal</a>
+        <button class="btn btn-primary" type="submit">Update</button>
+        <a class="btn btn-ghost" href="{{ url_for('regions.regions_index') }}" style="text-decoration:none;">Cancel</a>
       </div>
     </form>
 
-    <form method="POST" action="{{ url_for('regions.regions_action_handler') }}" style="display: inline; margin-top: 1rem;" onsubmit="return confirm('Bu bölgeyi silmek istediğinizden emin misiniz?');">
+    <form method="POST" action="{{ url_for('regions.regions_action_handler') }}" style="display: inline; margin-top: 1rem;" onsubmit="return confirm('Are you sure you want to delete this region?');">
       <input type="hidden" name="action" value="DELETE">
       <input type="hidden" name="id" value="{{ region.region_id }}">
-      <button class="btn btn-primary" type="submit" style="background: #e11d48; border: none; cursor: pointer;">Sil</button>
+      <button class="btn btn-primary" type="submit" style="background: #e11d48; border: none; cursor: pointer;">Delete</button>
     </form>
     {% else %}
     <div style="margin-top: 1.5rem; padding: 1rem; background: #fef2f2; border: 1px solid #fecaca; border-radius: 12px;">
-      <p style="color: #991b1b; margin: 0;">Bölge bulunamadı.</p>
+      <p style="color: #991b1b; margin: 0;">Region not found.</p>
     </div>
     {% endif %}
   </section>
 {% endblock %}
-

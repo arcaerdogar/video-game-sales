@@ -1,8 +1,13 @@
 import csv
 import os
+import sys
 import psycopg2
 from dotenv import load_dotenv
 import kagglehub
+
+# Add parent directory to path to import utils
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from utils.validation import safe_int, safe_float
 
 load_dotenv()
 
@@ -102,19 +107,18 @@ def import_vgsales():
             genre = row["Genre"]
             year = row["Year"]
 
-            if year in ("N/A", "", None):
-                year = None
-            else:
-                year = int(float(year))
+            # Safely convert year
+            year = safe_int(year)
 
             platform = row["Platform"]
             publisher = row["Publisher"]
 
-            na = float(row["NA_Sales"])
-            eu = float(row["EU_Sales"])
-            jp = float(row["JP_Sales"])
-            other = float(row["Other_Sales"])
-            global_sales = float(row["Global_Sales"])
+            # Safely convert sales values
+            na = safe_float(row["NA_Sales"], default=0.0)
+            eu = safe_float(row["EU_Sales"], default=0.0)
+            jp = safe_float(row["JP_Sales"], default=0.0)
+            other = safe_float(row["Other_Sales"], default=0.0)
+            global_sales = safe_float(row["Global_Sales"], default=0.0)
 
             platform_id = get_or_create_platform(cur, platform, platform_cache)
 

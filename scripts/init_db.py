@@ -87,6 +87,20 @@ def init_db():
         );
         """)
 
+        # Create sales table first (without game_id foreign key initially)
+        cur.execute("""
+        CREATE TABLE IF NOT EXISTS sales (
+            sales_id SERIAL PRIMARY KEY,
+            game_id INTEGER,
+            na_sales DECIMAL(6,2),
+            eu_sales DECIMAL(6,2),
+            jp_sales DECIMAL(6,2),
+            other_sales DECIMAL(6,2),
+            global_sales DECIMAL(6,2)
+        );
+        """)
+
+        # Create games table with sales_id foreign key
         cur.execute("""
         CREATE TABLE IF NOT EXISTS games (
             game_id SERIAL PRIMARY KEY,
@@ -95,24 +109,13 @@ def init_db():
             release_year INTEGER,
             platform_id INTEGER,
             publisher_id INTEGER,
+            sales_id INTEGER NOT NULL,
             FOREIGN KEY (platform_id) REFERENCES platforms(platform_id)
                 ON DELETE CASCADE,
             FOREIGN KEY (publisher_id) REFERENCES publishers(publisher_id)
-                ON DELETE SET NULL
-        );
-        """)
-
-        cur.execute("""
-        CREATE TABLE IF NOT EXISTS sales (
-            sales_id SERIAL PRIMARY KEY,
-            game_id INTEGER NOT NULL,
-            na_sales DECIMAL(6,2),
-            eu_sales DECIMAL(6,2),
-            jp_sales DECIMAL(6,2),
-            other_sales DECIMAL(6,2),
-            global_sales DECIMAL(6,2),
-            FOREIGN KEY (game_id) REFERENCES games(game_id)
-                ON DELETE CASCADE
+                ON DELETE SET NULL,
+            FOREIGN KEY (sales_id) REFERENCES sales(sales_id)
+                ON DELETE RESTRICT
         );
         """)
 

@@ -281,7 +281,7 @@
         </nav>
         {% if current_user and current_user.username %}
         <div class="user-info">
-          <span class="user-name">Hoşgeldin, {{ current_user.username }}</span>
+          <span class="user-name">Welcome, {{ current_user.username }}</span>
           <form
             method="POST"
             action="{{ url_for('auth.auth_action_handler') }}"

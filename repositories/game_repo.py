@@ -5,38 +5,90 @@ from models.Games import Games
 def get_all_games():
     db = get_db()
     cursor = db.cursor()
-    cursor.execute("SELECT * FROM games ORDER BY game_id;")
+    # Check if sales_id column exists
+    cursor.execute("""
+        SELECT column_name 
+        FROM information_schema.columns 
+        WHERE table_name = 'games' AND column_name = 'sales_id';
+    """)
+    has_sales_id = cursor.fetchone() is not None
+    
+    if has_sales_id:
+        cursor.execute("SELECT game_id, platform_id, publisher_id, title, genre, release_year, sales_id FROM games ORDER BY game_id;")
+    else:
+        cursor.execute("SELECT game_id, platform_id, publisher_id, title, genre, release_year FROM games ORDER BY game_id;")
+    
     rows = cursor.fetchall()
     cursor.close()
-    return [Games(*row) for row in rows]
+    
+    if has_sales_id:
+        return [Games(*row) for row in rows]
+    else:
+        # Add None for sales_id if column doesn't exist
+        return [Games(*row, None) for row in rows]
 
 
 def get_game_by_id(game_id):
     db = get_db()
     cursor = db.cursor()
-    cursor.execute("SELECT * FROM games WHERE game_id = %s;", (game_id,))
+    # Check if sales_id column exists
+    cursor.execute("""
+        SELECT column_name 
+        FROM information_schema.columns 
+        WHERE table_name = 'games' AND column_name = 'sales_id';
+    """)
+    has_sales_id = cursor.fetchone() is not None
+    
+    if has_sales_id:
+        cursor.execute("SELECT game_id, platform_id, publisher_id, title, genre, release_year, sales_id FROM games WHERE game_id = %s;", (game_id,))
+    else:
+        cursor.execute("SELECT game_id, platform_id, publisher_id, title, genre, release_year FROM games WHERE game_id = %s;", (game_id,))
+    
     row = cursor.fetchone()
     cursor.close()
     if row:
-        return Games(*row)
+        if has_sales_id:
+            return Games(*row)
+        else:
+            return Games(*row, None)
     return None
 
 
-def create_game(title, genre, release_year, platform_id=None, publisher_id=None):
+def create_game(title, genre, release_year, platform_id=None, publisher_id=None, sales_id=None):
     """
     Insert a new game and return its generated game_id.
     NOTE: This function does NOT commit. Caller must handle transaction.
     """
     db = get_db()
     cursor = db.cursor()
-    cursor.execute(
-        """
-        INSERT INTO games (title, genre, release_year, platform_id, publisher_id)
-        VALUES (%s, %s, %s, %s, %s)
-        RETURNING game_id;
-        """,
-        (title, genre, release_year, platform_id, publisher_id),
-    )
+    
+    # Check if sales_id column exists
+    cursor.execute("""
+        SELECT column_name 
+        FROM information_schema.columns 
+        WHERE table_name = 'games' AND column_name = 'sales_id';
+    """)
+    has_sales_id = cursor.fetchone() is not None
+    
+    if has_sales_id:
+        cursor.execute(
+            """
+            INSERT INTO games (title, genre, release_year, platform_id, publisher_id, sales_id)
+            VALUES (%s, %s, %s, %s, %s, %s)
+            RETURNING game_id;
+            """,
+            (title, genre, release_year, platform_id, publisher_id, sales_id),
+        )
+    else:
+        cursor.execute(
+            """
+            INSERT INTO games (title, genre, release_year, platform_id, publisher_id)
+            VALUES (%s, %s, %s, %s, %s)
+            RETURNING game_id;
+            """,
+            (title, genre, release_year, platform_id, publisher_id),
+        )
+    
     new_id = cursor.fetchone()[0]
     cursor.close()
     return new_id
@@ -83,22 +135,81 @@ def delete_game(game_id):
 def duplicate_game(game_id):
     """
     Duplicate a game row and return the new game_id.
-    Note: this does not duplicate related sales rows.
+    Note: this creates a new sales record with the same data as the original game's sales.
     NOTE: This function does NOT commit. Caller must handle transaction.
     """
     db = get_db()
     cursor = db.cursor()
-    cursor.execute(
-        """
-        INSERT INTO games (title, genre, release_year, platform_id, publisher_id)
-        SELECT title, genre, release_year, platform_id, publisher_id
-        FROM games
-        WHERE game_id = %s
-        RETURNING game_id;
-        """,
-        (game_id,),
-    )
-    new_id = cursor.fetchone()[0]
+    
+    # Check if sales_id column exists
+    cursor.execute("""
+        SELECT column_name 
+        FROM information_schema.columns 
+        WHERE table_name = 'games' AND column_name = 'sales_id';
+    """)
+    has_sales_id = cursor.fetchone() is not None
+    
+    if has_sales_id:
+        # Get the original game's sales data
+        cursor.execute("""
+            SELECT s.na_sales, s.eu_sales, s.jp_sales, s.other_sales, s.global_sales
+            FROM games g
+            JOIN sales s ON g.sales_id = s.sales_id
+            WHERE g.game_id = %s
+        """, (game_id,))
+        sales_data = cursor.fetchone()
+        
+        # Create new sales record with same data
+        cursor.execute("""
+            INSERT INTO sales (game_id, na_sales, eu_sales, jp_sales, other_sales, global_sales)
+            VALUES (NULL, %s, %s, %s, %s, %s)
+            RETURNING sales_id;
+        """, sales_data if sales_data else (0.0, 0.0, 0.0, 0.0, 0.0))
+        new_sales_id = cursor.fetchone()[0]
+        
+        # Create new game with new sales_id
+        cursor.execute(
+            """
+            INSERT INTO games (title, genre, release_year, platform_id, publisher_id, sales_id)
+            SELECT title, genre, release_year, platform_id, publisher_id, %s
+            FROM games
+            WHERE game_id = %s
+            RETURNING game_id;
+            """,
+            (new_sales_id, game_id),
+        )
+        new_id = cursor.fetchone()[0]
+        
+        # Update sales record with new game_id
+        cursor.execute("UPDATE sales SET game_id = %s WHERE sales_id = %s", (new_id, new_sales_id))
+    else:
+        # Old schema: just duplicate the game, sales will be linked via game_id
+        cursor.execute(
+            """
+            INSERT INTO games (title, genre, release_year, platform_id, publisher_id)
+            SELECT title, genre, release_year, platform_id, publisher_id
+            FROM games
+            WHERE game_id = %s
+            RETURNING game_id;
+            """,
+            (game_id,),
+        )
+        new_id = cursor.fetchone()[0]
+        
+        # Get original game's sales data and create new sales record
+        cursor.execute("""
+            SELECT na_sales, eu_sales, jp_sales, other_sales, global_sales
+            FROM sales
+            WHERE game_id = %s
+        """, (game_id,))
+        sales_data = cursor.fetchone()
+        
+        if sales_data:
+            cursor.execute("""
+                INSERT INTO sales (game_id, na_sales, eu_sales, jp_sales, other_sales, global_sales)
+                VALUES (%s, %s, %s, %s, %s, %s);
+            """, (new_id,) + sales_data)
+    
     cursor.close()
     return new_id
 

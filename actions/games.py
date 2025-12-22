@@ -9,6 +9,16 @@ from repositories.game_repo import (
     get_game_by_id
 )
 from repositories.sales_repo import create_sales, get_sales_by_game_id, update_sales
+from utils.validation import (
+    safe_int,
+    safe_float,
+    validate_game_title,
+    validate_genre,
+    validate_release_year,
+    validate_sales_value,
+    validate_platform_id,
+    validate_publisher_id,
+)
 
 def handle_game_action(form):
     action = form.get("action")
@@ -22,10 +32,52 @@ def handle_game_action(form):
             platform_id = form.get("platform_id")
             publisher_id = form.get("publisher_id")
 
+            # Validate required fields
+            is_valid, error_msg = validate_game_title(title)
+            if not is_valid:
+                return {
+                    "status": "error",
+                    "message": error_msg,
+                    "redirect": url_for("games.games_index")
+                }
+
+            is_valid, error_msg = validate_genre(genre)
+            if not is_valid:
+                return {
+                    "status": "error",
+                    "message": error_msg,
+                    "redirect": url_for("games.games_index")
+                }
+
             # Convert to int if provided, otherwise None
-            platform_id = int(platform_id) if platform_id else None
-            publisher_id = int(publisher_id) if publisher_id else None
-            release_year = int(release_year) if release_year else None
+            platform_id = safe_int(platform_id)
+            publisher_id = safe_int(publisher_id)
+            release_year = safe_int(release_year)
+
+            # Validate IDs
+            is_valid, error_msg = validate_platform_id(platform_id)
+            if not is_valid:
+                return {
+                    "status": "error",
+                    "message": error_msg,
+                    "redirect": url_for("games.games_index")
+                }
+
+            is_valid, error_msg = validate_publisher_id(publisher_id)
+            if not is_valid:
+                return {
+                    "status": "error",
+                    "message": error_msg,
+                    "redirect": url_for("games.games_index")
+                }
+
+            is_valid, error_msg = validate_release_year(release_year)
+            if not is_valid:
+                return {
+                    "status": "error",
+                    "message": error_msg,
+                    "redirect": url_for("games.games_index")
+                }
 
             # Handle sales data if provided
             na_sales = form.get("na_sales")
@@ -34,10 +86,43 @@ def handle_game_action(form):
             other_sales = form.get("other_sales")
 
             # Convert sales to float if provided
-            na_sales = float(na_sales) if na_sales else None
-            eu_sales = float(eu_sales) if eu_sales else None
-            jp_sales = float(jp_sales) if jp_sales else None
-            other_sales = float(other_sales) if other_sales else None
+            na_sales = safe_float(na_sales)
+            eu_sales = safe_float(eu_sales)
+            jp_sales = safe_float(jp_sales)
+            other_sales = safe_float(other_sales)
+
+            # Validate sales values
+            is_valid, error_msg = validate_sales_value(na_sales, "NA Sales")
+            if not is_valid:
+                return {
+                    "status": "error",
+                    "message": error_msg,
+                    "redirect": url_for("games.games_index")
+                }
+
+            is_valid, error_msg = validate_sales_value(eu_sales, "EU Sales")
+            if not is_valid:
+                return {
+                    "status": "error",
+                    "message": error_msg,
+                    "redirect": url_for("games.games_index")
+                }
+
+            is_valid, error_msg = validate_sales_value(jp_sales, "JP Sales")
+            if not is_valid:
+                return {
+                    "status": "error",
+                    "message": error_msg,
+                    "redirect": url_for("games.games_index")
+                }
+
+            is_valid, error_msg = validate_sales_value(other_sales, "Other Sales")
+            if not is_valid:
+                return {
+                    "status": "error",
+                    "message": error_msg,
+                    "redirect": url_for("games.games_index")
+                }
 
             # Calculate global_sales if any sales data exists
             global_sales = None
@@ -49,17 +134,51 @@ def handle_game_action(form):
             # Transaction: Create game and sales atomically
             db = get_db()
             try:
-                new_id = create_game(title, genre, release_year, platform_id, publisher_id)
+                # Check if sales_id column exists in games table
+                cursor = db.cursor()
+                cursor.execute("""
+                    SELECT column_name 
+                    FROM information_schema.columns 
+                    WHERE table_name = 'games' AND column_name = 'sales_id';
+                """)
+                has_sales_id = cursor.fetchone() is not None
+                cursor.close()
                 
-                # Create sales record if sales data exists
-                if global_sales is not None and global_sales > 0:
+                if has_sales_id:
+                    # New schema: Create sales first, then game with sales_id
+                    sales_id = create_sales(
+                        None,  # game_id will be set after game is created
+                        na_sales if na_sales is not None else 0.0,
+                        eu_sales if eu_sales is not None else 0.0,
+                        jp_sales if jp_sales is not None else 0.0,
+                        other_sales if other_sales is not None else 0.0,
+                        global_sales if global_sales is not None and global_sales > 0 else 0.0
+                    )
+                    
+                    # Create game with sales_id
+                    new_id = create_game(title, genre, release_year, platform_id, publisher_id, sales_id)
+                    
+                    # Update sales record with game_id
+                    from repositories.sales_repo import update_sales
+                    update_sales(sales_id, new_id, 
+                        na_sales if na_sales is not None else 0.0,
+                        eu_sales if eu_sales is not None else 0.0,
+                        jp_sales if jp_sales is not None else 0.0,
+                        other_sales if other_sales is not None else 0.0,
+                        global_sales if global_sales is not None and global_sales > 0 else 0.0
+                    )
+                else:
+                    # Old schema: Create game first, then sales
+                    new_id = create_game(title, genre, release_year, platform_id, publisher_id)
+                    
+                    # Create sales record - every game must have exactly one sales record
                     create_sales(
                         new_id,
-                        na_sales,
-                        eu_sales,
-                        jp_sales,
-                        other_sales,
-                        global_sales
+                        na_sales if na_sales is not None else 0.0,
+                        eu_sales if eu_sales is not None else 0.0,
+                        jp_sales if jp_sales is not None else 0.0,
+                        other_sales if other_sales is not None else 0.0,
+                        global_sales if global_sales is not None and global_sales > 0 else 0.0
                     )
                 
                 db.commit()
@@ -84,11 +203,61 @@ def handle_game_action(form):
             platform_id = form.get("platform_id")
             publisher_id = form.get("publisher_id")
 
+            # Validate game_id
+            game_id = safe_int(game_id)
+            if not game_id or game_id <= 0:
+                return {
+                    "status": "error",
+                    "message": "Invalid game ID.",
+                    "redirect": url_for("games.games_index")
+                }
+
+            # Validate required fields
+            is_valid, error_msg = validate_game_title(title)
+            if not is_valid:
+                return {
+                    "status": "error",
+                    "message": error_msg,
+                    "redirect": url_for("games.games_show", id=game_id)
+                }
+
+            is_valid, error_msg = validate_genre(genre)
+            if not is_valid:
+                return {
+                    "status": "error",
+                    "message": error_msg,
+                    "redirect": url_for("games.games_show", id=game_id)
+                }
+
             # Convert to int if provided, otherwise None
-            platform_id = int(platform_id) if platform_id else None
-            publisher_id = int(publisher_id) if publisher_id else None
-            release_year = int(release_year) if release_year else None
-            game_id = int(game_id) if game_id else None
+            platform_id = safe_int(platform_id)
+            publisher_id = safe_int(publisher_id)
+            release_year = safe_int(release_year)
+
+            # Validate IDs
+            is_valid, error_msg = validate_platform_id(platform_id)
+            if not is_valid:
+                return {
+                    "status": "error",
+                    "message": error_msg,
+                    "redirect": url_for("games.games_show", id=game_id)
+                }
+
+            is_valid, error_msg = validate_publisher_id(publisher_id)
+            if not is_valid:
+                return {
+                    "status": "error",
+                    "message": error_msg,
+                    "redirect": url_for("games.games_show", id=game_id)
+                }
+
+            is_valid, error_msg = validate_release_year(release_year)
+            if not is_valid:
+                return {
+                    "status": "error",
+                    "message": error_msg,
+                    "redirect": url_for("games.games_show", id=game_id)
+                }
 
             # Handle sales data if provided
             na_sales = form.get("na_sales")
@@ -97,10 +266,43 @@ def handle_game_action(form):
             other_sales = form.get("other_sales")
 
             # Convert sales to float if provided
-            na_sales = float(na_sales) if na_sales else None
-            eu_sales = float(eu_sales) if eu_sales else None
-            jp_sales = float(jp_sales) if jp_sales else None
-            other_sales = float(other_sales) if other_sales else None
+            na_sales = safe_float(na_sales)
+            eu_sales = safe_float(eu_sales)
+            jp_sales = safe_float(jp_sales)
+            other_sales = safe_float(other_sales)
+
+            # Validate sales values
+            is_valid, error_msg = validate_sales_value(na_sales, "NA Sales")
+            if not is_valid:
+                return {
+                    "status": "error",
+                    "message": error_msg,
+                    "redirect": url_for("games.games_show", id=game_id)
+                }
+
+            is_valid, error_msg = validate_sales_value(eu_sales, "EU Sales")
+            if not is_valid:
+                return {
+                    "status": "error",
+                    "message": error_msg,
+                    "redirect": url_for("games.games_show", id=game_id)
+                }
+
+            is_valid, error_msg = validate_sales_value(jp_sales, "JP Sales")
+            if not is_valid:
+                return {
+                    "status": "error",
+                    "message": error_msg,
+                    "redirect": url_for("games.games_show", id=game_id)
+                }
+
+            is_valid, error_msg = validate_sales_value(other_sales, "Other Sales")
+            if not is_valid:
+                return {
+                    "status": "error",
+                    "message": error_msg,
+                    "redirect": url_for("games.games_show", id=game_id)
+                }
 
             # Calculate global_sales if any sales data exists
             global_sales = None
@@ -164,7 +366,13 @@ def handle_game_action(form):
                 }
 
         case "DELETE":
-            game_id = int(game_id) if game_id else None
+            game_id = safe_int(game_id)
+            if not game_id or game_id <= 0:
+                return {
+                    "status": "error",
+                    "message": "Invalid game ID.",
+                    "redirect": url_for("games.games_index")
+                }
             
             # Transaction: Delete game and related sales atomically
             db = get_db()
@@ -186,7 +394,13 @@ def handle_game_action(form):
                 }
 
         case "DUPLICATE":
-            game_id = int(game_id) if game_id else None
+            game_id = safe_int(game_id)
+            if not game_id or game_id <= 0:
+                return {
+                    "status": "error",
+                    "message": "Invalid game ID.",
+                    "redirect": url_for("games.games_index")
+                }
             
             # Transaction: Duplicate game atomically
             db = get_db()

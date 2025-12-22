@@ -1,16 +1,16 @@
 {% extends "base.html" %}
 
-{% block title %}Satış Kaydı Düzenle • Video Game Sales{% endblock %}
+{% block title %}Edit Sales Record • Video Game Sales{% endblock %}
 
 {% block content %}
   <section class="panel">
     <div class="panel-header">
       <div>
-        <p class="eyebrow">Yönetim</p>
-        <h1 style="margin: 0.25rem 0;">Satış Kaydı Düzenle</h1>
-        <p class="muted">Satış bilgilerini düzenleyin veya silin.</p>
+        <p class="eyebrow">Management</p>
+        <h1 style="margin: 0.25rem 0;">Edit Sales Record</h1>
+        <p class="muted">Edit sales information. Each game must have exactly one sales record.</p>
       </div>
-      <a class="btn btn-ghost" href="{{ url_for('sales.sales_index') }}">← Listeye dön</a>
+      <a class="btn btn-ghost" href="{{ url_for('sales.sales_index') }}">← Back to List</a>
     </div>
 
     {% if sales %}
@@ -20,9 +20,9 @@
 
       <div class="grid">
         <label>
-          <span class="eyebrow">Oyun *</span>
+          <span class="eyebrow">Game *</span>
           <select name="game_id" required style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);">
-            <option value="">Oyun Seçin</option>
+            <option value="">Select Game</option>
             {% if games %}
               {% for game in games %}
                 <option value="{{ game.game_id }}" {% if sales.game_id == game.game_id %}selected{% endif %}>{{ game.title }}</option>
@@ -32,43 +32,36 @@
         </label>
       </div>
 
-      <h2 style="margin: 1.5rem 0 0.5rem;">Satışlar (Milyon)</h2>
+      <h2 style="margin: 1.5rem 0 0.5rem;">Sales (Millions)</h2>
       <div class="grid">
         <label>
-          <span class="eyebrow">NA Satış</span>
+          <span class="eyebrow">NA Sales</span>
           <input type="number" name="na_sales" step="0.01" value="{{ sales.na_sales if sales.na_sales else '0.00' }}" placeholder="0.00" min="0" style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
         </label>
         <label>
-          <span class="eyebrow">EU Satış</span>
+          <span class="eyebrow">EU Sales</span>
           <input type="number" name="eu_sales" step="0.01" value="{{ sales.eu_sales if sales.eu_sales else '0.00' }}" placeholder="0.00" min="0" style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
         </label>
         <label>
-          <span class="eyebrow">JP Satış</span>
+          <span class="eyebrow">JP Sales</span>
           <input type="number" name="jp_sales" step="0.01" value="{{ sales.jp_sales if sales.jp_sales else '0.00' }}" placeholder="0.00" min="0" style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
         </label>
         <label>
-          <span class="eyebrow">Other Satış</span>
+          <span class="eyebrow">Other Sales</span>
           <input type="number" name="other_sales" step="0.01" value="{{ sales.other_sales if sales.other_sales else '0.00' }}" placeholder="0.00" min="0" style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
         </label>
       </div>
-      <p class="muted" style="margin-top: 0.5rem; font-size: 0.9rem;">Global Sales otomatik olarak hesaplanacaktır.</p>
+      <p class="muted" style="margin-top: 0.5rem; font-size: 0.9rem;">Global Sales will be calculated automatically.</p>
 
       <div style="display:flex; gap:0.75rem; margin-top:1.5rem; align-items:center; flex-wrap:wrap;">
-        <button class="btn btn-primary" type="submit">Güncelle</button>
-        <a class="btn btn-ghost" href="{{ url_for('sales.sales_index') }}" style="text-decoration:none;">İptal</a>
+        <button class="btn btn-primary" type="submit">Update</button>
+        <a class="btn btn-ghost" href="{{ url_for('sales.sales_index') }}" style="text-decoration:none;">Cancel</a>
       </div>
-    </form>
-
-    <form method="POST" action="{{ url_for('sales.sales_action_handler') }}" style="display: inline; margin-top: 1rem;" onsubmit="return confirm('Bu satış kaydını silmek istediğinizden emin misiniz?');">
-      <input type="hidden" name="action" value="DELETE">
-      <input type="hidden" name="id" value="{{ sales.sales_id }}">
-      <button class="btn btn-primary" type="submit" style="background: #e11d48; border: none; cursor: pointer;">Sil</button>
     </form>
     {% else %}
     <div style="margin-top: 1.5rem; padding: 1rem; background: #fef2f2; border: 1px solid #fecaca; border-radius: 12px;">
-      <p style="color: #991b1b; margin: 0;">Satış kaydı bulunamadı.</p>
+      <p style="color: #991b1b; margin: 0;">Sales record not found.</p>
     </div>
     {% endif %}
   </section>
 {% endblock %}
-

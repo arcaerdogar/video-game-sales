@@ -1,16 +1,16 @@
 {% extends "base.html" %}
 
-{% block title %}Yeni Bölge Ekle • Video Game Sales{% endblock %}
+{% block title %}Add New Region • Video Game Sales{% endblock %}
 
 {% block content %}
   <section class="panel">
     <div class="panel-header">
       <div>
-        <p class="eyebrow">Yönetim</p>
-        <h1 style="margin: 0.25rem 0;">Yeni Bölge Ekle</h1>
-        <p class="muted">Tüm alanları doldurup kaydedin.</p>
+        <p class="eyebrow">Management</p>
+        <h1 style="margin: 0.25rem 0;">Add New Region</h1>
+        <p class="muted">Fill in all fields and save.</p>
       </div>
-      <a class="btn btn-ghost" href="{{ url_for('regions.regions_index') }}">← Listeye dön</a>
+      <a class="btn btn-ghost" href="{{ url_for('regions.regions_index') }}">← Back to List</a>
     </div>
 
     <form method="POST" action="{{ url_for('regions.regions_action_handler') }}" style="margin-top: 1.5rem;">
@@ -18,24 +18,23 @@
 
       <div class="grid">
         <label>
-          <span class="eyebrow">Bölge Adı *</span>
+          <span class="eyebrow">Region Name *</span>
           <input type="text" name="region_name" placeholder="Region Name" required style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
         </label>
         <label>
-          <span class="eyebrow">Kıta *</span>
+          <span class="eyebrow">Continent *</span>
           <input type="text" name="continent" placeholder="Continent" required style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
         </label>
         <label>
-          <span class="eyebrow">Para Birimi *</span>
+          <span class="eyebrow">Currency *</span>
           <input type="text" name="currency" placeholder="Currency" required style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
         </label>
       </div>
 
       <div style="display:flex; gap:0.75rem; margin-top:1.5rem; flex-wrap:wrap; align-items:center;">
-        <button class="btn btn-primary" type="submit">Kaydet</button>
-        <a class="btn btn-ghost" href="{{ url_for('regions.regions_index') }}" style="text-decoration:none;">İptal</a>
+        <button class="btn btn-primary" type="submit">Save</button>
+        <a class="btn btn-ghost" href="{{ url_for('regions.regions_index') }}" style="text-decoration:none;">Cancel</a>
       </div>
     </form>
   </section>
 {% endblock %}
-

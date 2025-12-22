@@ -55,17 +55,6 @@ def sales_index():
     )
 
 
-@sales_bp.route("/sales/new", methods=["GET"])
-def sales_new():
-    games = get_all_games()
-    
-    return render_template(
-        "sales/sales_form.html",
-        games=games,
-        active_page="sales"
-    )
-
-
 @sales_bp.route("/sales/<int:id>/edit", methods=["GET"])
 def sales_edit(id):
     sales = get_sales_by_id(id)

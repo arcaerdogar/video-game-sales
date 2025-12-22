@@ -1,16 +1,16 @@
 {% extends "base.html" %}
 
-{% block title %}Yeni Oyun Ekle • Video Game Sales{% endblock %}
+{% block title %}Add New Game • Video Game Sales{% endblock %}
 
 {% block content %}
   <section class="panel">
     <div class="panel-header">
       <div>
-        <p class="eyebrow">Yönetim</p>
-        <h1 style="margin: 0.25rem 0;">Yeni Oyun Ekle</h1>
-        <p class="muted">Tüm alanları doldurup kaydedin.</p>
+        <p class="eyebrow">Management</p>
+        <h1 style="margin: 0.25rem 0;">Add New Game</h1>
+        <p class="muted">Fill in all fields and save.</p>
       </div>
-      <a class="btn btn-ghost" href="{{ url_for('games.games_index') }}">← Listeye dön</a>
+      <a class="btn btn-ghost" href="{{ url_for('games.games_index') }}">← Back to List</a>
     </div>
 
     <form method="POST" action="{{ url_for('games.games_action_handler') }}" style="margin-top: 1.5rem;">
@@ -18,13 +18,13 @@
 
       <div class="grid">
         <label>
-          <span class="eyebrow">İsim *</span>
+          <span class="eyebrow">Title *</span>
           <input type="text" name="title" placeholder="Game Title" required style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
         </label>
         <label>
           <span class="eyebrow">Platform *</span>
           <select name="platform_id" required style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);">
-            <option value="">Platform Seçin</option>
+            <option value="">Select Platform</option>
             {% if platforms %}
               {% for platform in platforms %}
                 <option value="{{ platform.platform_id }}">{{ platform.platform_name }}</option>
@@ -37,13 +37,13 @@
           </select>
         </label>
         <label>
-          <span class="eyebrow">Çıkış Yılı *</span>
+          <span class="eyebrow">Release Year *</span>
           <input type="number" name="release_year" placeholder="2017" min="1970" max="2030" required style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
         </label>
         <label>
-          <span class="eyebrow">Tür *</span>
+          <span class="eyebrow">Genre *</span>
           <select name="genre" required style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);">
-            <option value="">Tür Seçin</option>
+            <option value="">Select Genre</option>
             <option value="Action">Action</option>
             <option value="Sports">Sports</option>
             <option value="Racing">Racing</option>
@@ -55,9 +55,9 @@
           </select>
         </label>
         <label>
-          <span class="eyebrow">Yayıncı *</span>
+          <span class="eyebrow">Publisher *</span>
           <select name="publisher_id" required style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);">
-            <option value="">Yayıncı Seçin</option>
+            <option value="">Select Publisher</option>
             {% if publishers %}
               {% for publisher in publishers %}
                 <option value="{{ publisher.publisher_id }}">{{ publisher.publisher_name }}</option>
@@ -71,29 +71,29 @@
         </label>
       </div>
 
-      <h2 style="margin: 1.5rem 0 0.5rem;">Satışlar (Milyon)</h2>
+      <h2 style="margin: 1.5rem 0 0.5rem;">Sales (Millions)</h2>
       <div class="grid">
         <label>
-          <span class="eyebrow">NA Satış</span>
+          <span class="eyebrow">NA Sales</span>
           <input type="number" name="na_sales" step="0.01" value="0.00" placeholder="0.00" min="0" style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
         </label>
         <label>
-          <span class="eyebrow">EU Satış</span>
+          <span class="eyebrow">EU Sales</span>
           <input type="number" name="eu_sales" step="0.01" value="0.00" placeholder="0.00" min="0" style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
         </label>
         <label>
-          <span class="eyebrow">JP Satış</span>
+          <span class="eyebrow">JP Sales</span>
           <input type="number" name="jp_sales" step="0.01" value="0.00" placeholder="0.00" min="0" style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
         </label>
         <label>
-          <span class="eyebrow">Other Satış</span>
+          <span class="eyebrow">Other Sales</span>
           <input type="number" name="other_sales" step="0.01" value="0.00" placeholder="0.00" min="0" style="width:100%; margin-top:0.35rem; padding:0.65rem; border-radius:12px; border:1px solid var(--border);" />
         </label>
       </div>
 
       <div style="display:flex; gap:0.75rem; margin-top:1.5rem; flex-wrap:wrap; align-items:center;">
-        <button class="btn btn-primary" type="submit">Kaydet</button>
-        <a class="btn btn-ghost" href="{{ url_for('games.games_index') }}" style="text-decoration:none;">İptal</a>
+        <button class="btn btn-primary" type="submit">Save</button>
+        <a class="btn btn-ghost" href="{{ url_for('games.games_index') }}" style="text-decoration:none;">Cancel</a>
       </div>
     </form>
   </section>

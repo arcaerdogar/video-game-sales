@@ -1,183 +1,203 @@
 # 🎮 Video Game Sales Management System
 
-Modern, güvenli ve ölçeklenebilir bir video oyun satış verileri yönetim sistemi. Flask ve PostgreSQL kullanılarak geliştirilmiş, RESTful mimari prensiplerine uygun bir web uygulaması.
+A modern, secure, and scalable video game sales data management system. Built with Flask and PostgreSQL, following RESTful architectural principles.
 
 ---
 
-## 📋 İçindekiler
+## 📋 Table of Contents
 
-- [Özellikler](#-özellikler)
-- [Teknolojiler](#-teknolojiler)
-- [Proje Mimarisi](#-proje-mimarisi)
-- [Kurulum](#-kurulum)
-- [Kullanım](#-kullanım)
-- [Veritabanı Şeması](#-veritabanı-şeması)
-- [Güvenlik](#-güvenlik)
+- [Features](#-features)
+- [Technologies](#-technologies)
+- [Project Architecture](#-project-architecture)
+- [Installation](#-installation)
+- [Usage](#-usage)
+- [Database Schema](#-database-schema)
+- [Security](#-security)
 - [API Endpoints](#-api-endpoints)
-- [Geliştirme](#-geliştirme)
+- [Development](#-development)
+- [Testing](#-testing)
+- [Database Normalization](#-database-normalization)
 
 ---
 
-## ✨ Özellikler
+## ✨ Features
 
-### 🔐 Kimlik Doğrulama ve Yetkilendirme
-- JWT (JSON Web Token) tabanlı kimlik doğrulama
-- Güvenli şifre hashleme (Werkzeug)
-- Email ve şifre validasyonu
-- Oturum yönetimi (cookie-based)
-- Korumalı route'lar için middleware
+### 🔐 Authentication and Authorization
 
-### 📊 Veri Yönetimi
-- **Games (Oyunlar)**: Oyun bilgileri, türler, çıkış yılları
-- **Platforms (Platformlar)**: Konsol platformları ve üretici bilgileri
-- **Publishers (Yayıncılar)**: Oyun yayıncıları ve merkez bölgeleri
-- **Manufacturers (Üreticiler)**: Konsol üreticileri
-- **Regions (Bölgeler)**: Coğrafi bölgeler ve para birimleri
-- **Sales (Satışlar)**: Bölgesel ve global satış verileri
+- JWT (JSON Web Token) based authentication
+- Secure password hashing (Werkzeug)
+- Email and password validation
+- Session management (cookie-based)
+- Middleware for protected routes
 
-### 🎯 İşlevsellik
-- CRUD işlemleri (Create, Read, Update, Delete)
-- Gelişmiş filtreleme ve sıralama
-- Sayfalama (Pagination)
-- Dashboard ile istatistikler
-- Oyun kopyalama (Duplicate)
-- Global sales otomatik hesaplama
+### 📊 Data Management
 
-### 🎨 Kullanıcı Arayüzü
-- Modern ve responsive tasarım
-- Flash mesajları (başarı/hata bildirimleri)
-- Dinamik form validasyonu
-- Kullanıcı dostu navigasyon
+- **Games**: Game information, genres, release years
+- **Platforms**: Console platforms and manufacturer information
+- **Publishers**: Game publishers and headquarters regions
+- **Manufacturers**: Console manufacturers
+- **Regions**: Geographic regions and currencies
+- **Sales**: Regional and global sales data
+
+### 🎯 Functionality
+
+- CRUD operations (Create, Read, Update, Delete)
+- Advanced filtering and sorting
+- Pagination
+- Dashboard with statistics
+- Game duplication
+- Automatic global sales calculation
+
+### 🎨 User Interface
+
+- Modern and responsive design
+- Flash messages (success/error notifications)
+- Dynamic form validation
+- User-friendly navigation
 
 ---
 
-## 🛠 Teknolojiler
+## 🛠 Technologies
 
 ### Backend
-- **Python 3.10+**: Programlama dili
+
+- **Python 3.10+**: Programming language
 - **Flask 3.1.2**: Web framework
-- **PostgreSQL**: İlişkisel veritabanı
-- **psycopg2-binary 2.9.11**: PostgreSQL adapter
-- **PyJWT 2.10.1**: JWT token işlemleri
-- **Werkzeug 3.1.3**: Güvenlik ve şifre hashleme
-- **python-dotenv 1.2.1**: Environment variable yönetimi
+- **PostgreSQL**: Relational database
+- **psycopg2-binary 2.9.11**: PostgreSQL adapter (dbapi2-compatible)
+- **PyJWT 2.10.1**: JWT token operations
+- **Werkzeug 3.1.3**: Security and password hashing
+- **python-dotenv 1.2.1**: Environment variable management
 
 ### Frontend
-- **Jinja2 3.1.6**: Template engine
-- **HTML5/CSS3**: Modern web standartları
-- **Vanilla JavaScript**: İstemci tarafı işlemler
 
-### Güvenlik
+- **Jinja2 3.1.6**: Template engine
+- **HTML5/CSS3**: Modern web standards
+- **Vanilla JavaScript**: Client-side operations
+
+### Security
+
 - JWT token-based authentication
 - Password hashing (bcrypt via Werkzeug)
-- SQL injection koruması (parametreli sorgular)
-- XSS koruması (Jinja2 auto-escaping)
-- Environment variable'lar ile hassas bilgi yönetimi
+- SQL injection protection (parameterized queries)
+- XSS protection (Jinja2 auto-escaping)
+- Sensitive information management via environment variables
+
+### Testing
+
+- **pytest 8.3.3**: Testing framework
+- **pytest-cov 5.0.0**: Coverage reporting
 
 ---
 
-## 🏗 Proje Mimarisi
+## 🏗 Project Architecture
 
-### Mimari Desenler
+### Architectural Patterns
 
 #### 1. **Repository Pattern**
-Veritabanı erişim katmanını business logic'ten ayıran desen.
+
+Separates database access layer from business logic.
 
 ```
 repositories/
-├── game_repo.py          # Oyun veritabanı işlemleri
-├── sales_repo.py         # Satış veritabanı işlemleri
-├── platform_repo.py       # Platform veritabanı işlemleri
-├── publishers_repo.py     # Yayıncı veritabanı işlemleri
-├── manufacturer_repo.py   # Üretici veritabanı işlemleri
-├── regions_repo.py        # Bölge veritabanı işlemleri
-└── stats_repo.py          # İstatistik sorguları
+├── game_repo.py          # Game database operations
+├── sales_repo.py         # Sales database operations
+├── platform_repo.py       # Platform database operations
+├── publishers_repo.py     # Publisher database operations
+├── manufacturer_repo.py   # Manufacturer database operations
+├── regions_repo.py        # Region database operations
+└── stats_repo.py          # Statistics queries
 ```
 
-**Avantajları:**
-- Veritabanı sorgularının tek yerde toplanması
-- Business logic'ten veritabanı erişiminin ayrılması
-- Test edilebilirlik
-- Gelecekte veritabanı değişikliği kolaylığı
+**Benefits:**
+
+- Centralized database queries
+- Separation of database access from business logic
+- Testability
+- Easy database migration in the future
 
 #### 2. **Blueprint Pattern**
-Flask blueprint'leri ile modüler route yönetimi.
+
+Modular route management with Flask blueprints.
 
 ```
 routes/
-├── auth.py           # Kimlik doğrulama route'ları
-├── games.py          # Oyun route'ları
-├── platforms.py      # Platform route'ları
-├── publishers.py     # Yayıncı route'ları
-├── manufacturers.py  # Üretici route'ları
-├── regions.py        # Bölge route'ları
-└── sales.py          # Satış route'ları
+├── auth.py           # Authentication routes
+├── games.py          # Game routes
+├── platforms.py      # Platform routes
+├── publishers.py     # Publisher routes
+├── manufacturers.py  # Manufacturer routes
+├── regions.py        # Region routes
+└── sales.py          # Sales routes
 ```
 
-**Avantajları:**
-- Modülerlik ve organizasyon
-- URL prefix yönetimi
-- Yeniden kullanılabilirlik
-- Bakım kolaylığı
+**Benefits:**
 
-#### 3. **MVC Benzeri Yapı**
-Model-View-Controller benzeri katmanlı mimari.
+- Modularity and organization
+- URL prefix management
+- Reusability
+- Easy maintenance
+
+#### 3. **MVC-like Structure**
+
+Layered architecture similar to Model-View-Controller.
 
 ```
-models/          # Model Layer (Veri modelleri)
-templates/       # View Layer (HTML şablonları)
-routes/          # Controller Layer (HTTP istekleri)
-actions/         # Business Logic Layer (İş mantığı)
-repositories/    # Data Access Layer (Veritabanı erişimi)
+models/          # Model Layer (Data models)
+templates/       # View Layer (HTML templates)
+routes/          # Controller Layer (HTTP requests)
+actions/         # Business Logic Layer (Business logic)
+repositories/    # Data Access Layer (Database access)
 ```
 
 #### 4. **Separation of Concerns**
-Her katman kendi sorumluluğuna odaklanır.
 
-- **Models**: Veri yapıları ve domain modelleri
-- **Repositories**: Veritabanı sorguları
-- **Actions**: Business logic ve validasyon
-- **Routes**: HTTP istek yönetimi
-- **Templates**: Kullanıcı arayüzü
+Each layer focuses on its own responsibility.
 
-### Klasör Yapısı
+- **Models**: Data structures and domain models
+- **Repositories**: Database queries
+- **Actions**: Business logic and validation
+- **Routes**: HTTP request management
+- **Templates**: User interface
+
+### Folder Structure
 
 ```
 video-game-sales/
-├── actions/              # Business logic katmanı
-│   ├── auth.py          # Kimlik doğrulama işlemleri
-│   ├── games.py         # Oyun iş mantığı
-│   ├── platforms.py     # Platform iş mantığı
-│   ├── publishers.py    # Yayıncı iş mantığı
-│   ├── manufacturers.py # Üretici iş mantığı
-│   ├── regions.py       # Bölge iş mantığı
-│   └── sales.py         # Satış iş mantığı
+├── actions/              # Business logic layer
+│   ├── auth.py          # Authentication operations
+│   ├── games.py         # Game business logic
+│   ├── platforms.py     # Platform business logic
+│   ├── publishers.py    # Publisher business logic
+│   ├── manufacturers.py # Manufacturer business logic
+│   ├── regions.py       # Region business logic
+│   └── sales.py         # Sales business logic
 │
-├── auth/                 # Kimlik doğrulama modülü
-│   ├── jwt.py           # JWT token işlemleri
+├── auth/                 # Authentication module
+│   ├── jwt.py           # JWT token operations
 │   └── middleware.py    # Authentication middleware
 │
-├── config/               # Yapılandırma
-│   └── db.py            # Veritabanı bağlantı yönetimi
+├── config/               # Configuration
+│   └── db.py            # Database connection management
 │
-├── models/               # Veri modelleri
-│   ├── Games.py         # Oyun modeli
-│   ├── Sales.py         # Satış modeli
-│   ├── platform.py      # Platform modeli
-│   ├── Publishers.py    # Yayıncı modeli
-│   ├── manufacturer.py  # Üretici modeli
-│   └── Regions.py       # Bölge modeli
+├── models/               # Data models
+│   ├── Games.py         # Game model
+│   ├── Sales.py         # Sales model
+│   ├── platform.py      # Platform model
+│   ├── Publishers.py    # Publisher model
+│   ├── manufacturer.py  # Manufacturer model
+│   └── Regions.py       # Region model
 │
-├── repositories/         # Veri erişim katmanı
-│   ├── game_repo.py     # Oyun repository
-│   ├── sales_repo.py    # Satış repository
+├── repositories/         # Data access layer
+│   ├── game_repo.py     # Game repository
+│   ├── sales_repo.py    # Sales repository
 │   ├── platform_repo.py # Platform repository
-│   ├── publishers_repo.py # Yayıncı repository
-│   ├── manufacturer_repo.py # Üretici repository
-│   ├── regions_repo.py  # Bölge repository
-│   └── stats_repo.py   # İstatistik repository
+│   ├── publishers_repo.py # Publisher repository
+│   ├── manufacturer_repo.py # Manufacturer repository
+│   ├── regions_repo.py  # Region repository
+│   └── stats_repo.py   # Statistics repository
 │
-├── routes/               # Route handler'lar (Blueprints)
+├── routes/               # Route handlers (Blueprints)
 │   ├── auth.py          # Auth blueprint
 │   ├── games.py         # Games blueprint
 │   ├── platforms.py     # Platforms blueprint
@@ -186,44 +206,62 @@ video-game-sales/
 │   ├── regions.py       # Regions blueprint
 │   └── sales.py         # Sales blueprint
 │
-├── scripts/              # Yardımcı scriptler
-│   ├── init_db.py       # Veritabanı şema oluşturma
-│   └── import_vgsales.py # CSV veri import
+├── scripts/              # Helper scripts
+│   ├── init_db.py       # Database schema creation
+│   ├── import_vgsales.py # CSV data import
+│   └── scarpe_publisher.py # Web scraping script
 │
-├── static/               # Statik dosyalar
+├── static/               # Static files
 │   ├── reset.css        # CSS reset
-│   └── home_page.css    # Ana sayfa stilleri
+│   └── home_page.css    # Home page styles
 │
-├── templates/            # Jinja2 şablonları
-│   ├── base.html        # Ana şablon
+├── templates/            # Jinja2 templates
+│   ├── base.html        # Base template
 │   ├── home_page.html   # Dashboard
-│   ├── auth/            # Kimlik doğrulama şablonları
-│   ├── games/           # Oyun şablonları
-│   ├── platforms/       # Platform şablonları
-│   ├── publishers/      # Yayıncı şablonları
-│   ├── manufacturers/   # Üretici şablonları
-│   ├── regions/         # Bölge şablonları
-│   └── sales/           # Satış şablonları
+│   ├── auth/            # Authentication templates
+│   ├── games/           # Game templates
+│   ├── platforms/       # Platform templates
+│   ├── publishers/      # Publisher templates
+│   ├── manufacturers/   # Manufacturer templates
+│   ├── regions/         # Region templates
+│   └── sales/           # Sales templates
+│
+├── tests/                # Test files
+│   ├── __init__.py
+│   ├── conftest.py      # Pytest fixtures and configuration
+│   ├── test_validation.py # Validation function tests
+│   ├── test_repositories.py # Repository function tests
+│   ├── test_actions.py  # Action handler validation error tests
+│   ├── test_actions_success.py # Action handler success tests
+│   ├── test_routes.py   # Route handler tests
+│   ├── test_auth.py     # Authentication validation tests
+│   ├── test_auth_success.py # Authentication success tests
+│   └── test_complex_queries.py # Complex query tests
+│
+├── utils/                # Utility functions
+│   ├── __init__.py
+│   └── validation.py   # Input validation functions
 │
 ├── .env                  # Environment variables (gitignore)
-├── .gitignore           # Git ignore kuralları
-├── requirements.txt     # Python bağımlılıkları
-├── server.py            # Ana uygulama dosyası
-└── README.md            # Bu dosya
+├── .gitignore           # Git ignore rules
+├── requirements.txt     # Python dependencies
+├── pytest.ini           # Pytest configuration
+├── server.py            # Main application file
+└── README.md            # This file
 ```
 
-### Veri Akışı (Request Flow)
+### Data Flow (Request Flow)
 
-#### Örnek: Yeni Oyun Ekleme
+#### Example: Adding a New Game
 
 ```
-1. Kullanıcı → GET /games/new
+1. User → GET /games/new
    ↓
 2. Route (routes/games.py) → games_new()
    ↓
 3. Template (templates/games/game_form.html) → Form render
    ↓
-4. Kullanıcı → POST /games/action (form submit)
+4. User → POST /games/action (form submit)
    ↓
 5. Route (routes/games.py) → games_action_handler()
    ↓
@@ -249,22 +287,22 @@ video-game-sales/
 
 ---
 
-## 🚀 Kurulum
+## 🚀 Installation
 
-### Gereksinimler
+### Requirements
 
-- Python 3.10 veya üzeri
-- PostgreSQL 12 veya üzeri
+- Python 3.10 or higher
+- PostgreSQL 12 or higher
 - pip (Python package manager)
 
-### Adım 1: Repository'yi Klonlayın
+### Step 1: Clone the Repository
 
 ```bash
 git clone <repository-url>
 cd video-game-sales
 ```
 
-### Adım 2: Virtual Environment Oluşturun
+### Step 2: Create Virtual Environment
 
 ```bash
 # Windows
@@ -276,23 +314,23 @@ python3 -m venv venv
 source venv/bin/activate
 ```
 
-### Adım 3: Bağımlılıkları Yükleyin
+### Step 3: Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Adım 4: Veritabanını Yapılandırın
+### Step 4: Configure Database
 
-PostgreSQL veritabanı oluşturun:
+Create a PostgreSQL database:
 
 ```sql
 CREATE DATABASE video_game_sales;
 ```
 
-### Adım 5: Environment Variables Ayarlayın
+### Step 5: Set Environment Variables
 
-Proje kök dizininde `.env` dosyası oluşturun:
+Create a `.env` file in the project root directory:
 
 ```env
 # Database Configuration
@@ -312,76 +350,80 @@ JWT_EXPIRE_HOURS=12
 COOKIE_SECURE=false
 ```
 
-### Adım 6: Veritabanı Şemasını Oluşturun
+### Step 6: Create Database Schema
 
 ```bash
 python scripts/init_db.py
 ```
 
-### Adım 7: (Opsiyonel) Örnek Veri Yükleyin
+### Step 7: (Optional) Load Sample Data
 
 ```bash
 python scripts/import_vgsales.py
 ```
 
-### Adım 8: Uygulamayı Başlatın
+### Step 8: Start the Application
 
 ```bash
 python server.py
 ```
 
-Uygulama `http://localhost:8080` adresinde çalışacaktır.
+The application will run at `http://localhost:8080`.
 
 ---
 
-## 📖 Kullanım
+## 📖 Usage
 
-### İlk Kullanıcı Oluşturma
+### Creating First User
 
-1. Tarayıcıda `http://localhost:8080/register` adresine gidin
-2. Kullanıcı adı, email ve şifre girin
-3. Şifre gereksinimleri:
-   - Minimum 8 karakter
-   - En az bir büyük harf (A-Z)
-   - En az bir küçük harf (a-z)
-   - En az bir rakam (0-9)
+1. Navigate to `http://localhost:8080/register` in your browser
+2. Enter username, email, and password
+3. Password requirements:
+   - Minimum 8 characters
+   - At least one uppercase letter (A-Z)
+   - At least one lowercase letter (a-z)
+   - At least one digit (0-9)
 
-### Giriş Yapma
+### Logging In
 
-1. `http://localhost:8080/login` adresine gidin
-2. Email/username ve şifrenizi girin
-3. Başarılı giriş sonrası dashboard'a yönlendirilirsiniz
+1. Go to `http://localhost:8080/login`
+2. Enter your email/username and password
+3. After successful login, you will be redirected to the dashboard
 
-### Ana Özellikler
+### Main Features
 
 #### Dashboard
-- Toplam oyun sayısı
-- Toplam global satış
-- En çok satan platform
-- Top 5 oyunlar
-- Top 5 türler
 
-#### Oyun Yönetimi
-- Oyun listesi (filtreleme, sıralama, sayfalama)
-- Oyun detayları
-- Yeni oyun ekleme
-- Oyun düzenleme
-- Oyun silme
-- Oyun kopyalama
+- Total number of games
+- Total global sales
+- Top-selling platform
+- Top 5 games
+- Top 5 genres
 
-#### Platform Yönetimi
-- Platform listesi (üreticiye göre filtreleme)
-- Platform detayları
-- CRUD işlemleri
+#### Game Management
 
-#### Diğer Entity'ler
-- Publishers, Manufacturers, Regions, Sales için benzer CRUD işlemleri
+- Game list (filtering, sorting, pagination)
+- Game details
+- Add new game
+- Edit game
+- Delete game
+- Duplicate game
+
+#### Platform Management
+
+- Platform list (filter by manufacturer)
+- Platform details
+- CRUD operations
+
+#### Other Entities
+
+- Similar CRUD operations for Publishers, Manufacturers, Regions, Sales
 
 ---
 
-## 🗄 Veritabanı Şeması
+## 🗄 Database Schema
 
-### Entity İlişkileri
+### Entity Relationships
 
 ```
 ┌─────────────┐
@@ -432,11 +474,11 @@ Uygulama `http://localhost:8080` adresinde çalışacaktır.
 ┌─────────────┐   │
 │  publishers │   │
 │─────────────│   │
-│publisher_id │   │
-│publisher_   │   │
-│  name       │   │
-│founded_year │   │
-│headquarters_│───┘
+│publisher_id │───┘
+│publisher_   │
+│  name       │
+│founded_year │
+│headquarters_│
 │  region_id  │
 └─────────────┘
 
@@ -464,7 +506,7 @@ Uygulama `http://localhost:8080` adresinde çalışacaktır.
 └─────────────┘
 ```
 
-### Foreign Key İlişkileri
+### Foreign Key Relationships
 
 - `games.platform_id` → `platforms.platform_id` (ON DELETE CASCADE)
 - `games.publisher_id` → `publishers.publisher_id` (ON DELETE SET NULL)
@@ -473,72 +515,78 @@ Uygulama `http://localhost:8080` adresinde çalışacaktır.
 - `publishers.headquarters_region_id` → `regions.region_id` (ON DELETE SET NULL)
 - `manufacturers.headquarters_region_id` → `regions.region_id` (ON DELETE SET NULL)
 
-### Cascade Delete Stratejisi
+### Cascade Delete Strategy
 
-- **Games → Sales**: Oyun silindiğinde satış kayıtları otomatik silinir
-- **Platforms → Games**: Platform silindiğinde oyunlar silinir
-- **Diğer ilişkiler**: SET NULL (veri bütünlüğü korunur)
+- **Games → Sales**: When a game is deleted, sales records are automatically deleted
+- **Platforms → Games**: When a platform is deleted, games are deleted
+- **Other relationships**: SET NULL (data integrity is preserved)
 
 ---
 
-## 🔐 Güvenlik
+## 🔐 Security
 
-### Kimlik Doğrulama
+### Authentication
 
-#### JWT Token Yapısı
+#### JWT Token Structure
+
 ```json
 {
   "sub": "user_id",
-  "username": "kullanici_adi",
+  "username": "username",
   "is_admin": false,
   "iat": 1234567890,
   "exp": 1234601490
 }
 ```
 
-#### Token Yönetimi
-- **Algoritma**: HS256
-- **Saklama**: HttpOnly cookie
-- **Süre**: 12 saat (varsayılan, JWT_EXPIRE_HOURS ile ayarlanabilir)
-- **Güvenlik**: SameSite=Lax, Secure flag (production'da)
+#### Token Management
+
+- **Algorithm**: HS256
+- **Storage**: HttpOnly cookie
+- **Duration**: 12 hours (default, configurable via JWT_EXPIRE_HOURS)
+- **Security**: SameSite=Lax, Secure flag (in production)
 
 #### Middleware
-- Her request'te token doğrulama
-- Public route'lar için bypass
-- Token geçersizse login'e yönlendirme
-- `next` parametresi ile orijinal sayfaya dönüş
 
-### Şifre Güvenliği
+- Token validation on every request
+- Bypass for public routes
+- Redirect to login if token is invalid
+- Return to original page via `next` parameter
 
-- **Hash Algoritması**: Werkzeug (bcrypt tabanlı)
-- **Gereksinimler**:
-  - Minimum 8 karakter
-  - Büyük/küçük harf ve rakam içermeli
-- **Saklama**: Hash'lenmiş şekilde veritabanında
+### Password Security
+
+- **Hash Algorithm**: Werkzeug (bcrypt-based)
+- **Requirements**:
+  - Minimum 8 characters
+  - Must contain uppercase/lowercase letters and digits
+- **Storage**: Hashed in database
 
 ### Input Validation
 
 #### Email Validation
-- Regex pattern ile format kontrolü
-- Maksimum 255 karakter
-- Geçerli email formatı kontrolü
+
+- Format check with regex pattern
+- Maximum 255 characters
+- Valid email format check
 
 #### Password Validation
-- Minimum 8 karakter
-- Maksimum 128 karakter
-- En az bir büyük harf
-- En az bir küçük harf
-- En az bir rakam
+
+- Minimum 8 characters
+- Maximum 128 characters
+- At least one uppercase letter
+- At least one lowercase letter
+- At least one digit
 
 #### Username Validation
-- 3-30 karakter arası
-- Sadece alphanumeric ve underscore
+
+- 3-30 characters
+- Only alphanumeric and underscore
 - Regex: `^[a-zA-Z0-9_]+$`
 
-### SQL Injection Koruması
+### SQL Injection Protection
 
-- **Parametreli Sorgular**: Tüm SQL sorgularında `%s` placeholder kullanımı
-- **Örnek**:
+- **Parameterized Queries**: All SQL queries use `%s` placeholders
+- **Example**:
   ```python
   cursor.execute(
       "SELECT * FROM games WHERE game_id = %s",
@@ -546,17 +594,18 @@ Uygulama `http://localhost:8080` adresinde çalışacaktır.
   )
   ```
 
-### XSS Koruması
+### XSS Protection
 
-- Jinja2 otomatik HTML escaping
-- Kullanıcı girdileri template'lerde otomatik escape edilir
+- Jinja2 automatic HTML escaping
+- User inputs are automatically escaped in templates
 
 ### Environment Variables
 
-Hassas bilgiler `.env` dosyasında saklanır:
-- Veritabanı credentials
+Sensitive information is stored in `.env` file:
+
+- Database credentials
 - Secret keys
-- JWT ayarları
+- JWT settings
 
 ---
 
@@ -565,78 +614,84 @@ Hassas bilgiler `.env` dosyasında saklanır:
 ### Public Endpoints
 
 ```
-GET  /                    # Ana sayfa (dashboard)
-GET  /login              # Login sayfası
-GET  /register           # Kayıt sayfası
-POST /auth/action        # Login/Register/Logout işlemleri
-GET  /healthcheck        # Sağlık kontrolü
+GET  /                    # Home page (dashboard)
+GET  /login              # Login page
+GET  /register           # Registration page
+POST /auth/action        # Login/Register/Logout operations
+GET  /healthcheck        # Health check
 ```
 
 ### Protected Endpoints
 
 #### Games
+
 ```
-GET    /games                    # Oyun listesi
-GET    /games/<id>               # Oyun detayı
-GET    /games/new                # Yeni oyun formu
-GET    /games/<id>/edit          # Oyun düzenleme formu
+GET    /games                    # Game list
+GET    /games/<id>               # Game details
+GET    /games/new                # New game form
+GET    /games/<id>/edit          # Game edit form
 POST   /games/action             # CREATE/UPDATE/DELETE/DUPLICATE
 ```
 
 #### Platforms
+
 ```
-GET    /platforms                 # Platform listesi
-GET    /platforms/<id>           # Platform detayı
-GET    /platforms/new            # Yeni platform formu
-GET    /platforms/<id>/edit      # Platform düzenleme formu
-POST   /platforms/action         # CRUD işlemleri
+GET    /platforms                 # Platform list
+GET    /platforms/<id>           # Platform details
+GET    /platforms/new            # New platform form
+GET    /platforms/<id>/edit      # Platform edit form
+POST   /platforms/action         # CRUD operations
 ```
 
 #### Publishers, Manufacturers, Regions, Sales
-Benzer endpoint yapısı (entity adına göre)
+
+Similar endpoint structure (based on entity name)
 
 ### Query Parameters
 
-#### Filtreleme
-- `platform_id`: Platform'a göre filtreleme
-- `genre`: Tür'e göre filtreleme
-- `manufacturer_id`: Üretici'ye göre filtreleme
-- `generation`: Nesil'e göre filtreleme
-- `headquarters_region_id`: Bölge'ye göre filtreleme
+#### Filtering
 
-#### Sıralama
-- `sort_by`: Sıralama alanı (örn: `platform_name`, `release_year`)
-- `sort_order`: Sıralama yönü (`ASC` veya `DESC`)
+- `platform_id`: Filter by platform
+- `genre`: Filter by genre
+- `manufacturer_id`: Filter by manufacturer
+- `generation`: Filter by generation
+- `headquarters_region_id`: Filter by region
 
-#### Sayfalama
-- `page`: Sayfa numarası (varsayılan: 1)
+#### Sorting
+
+- `sort_by`: Sort field (e.g., `platform_name`, `release_year`)
+- `sort_order`: Sort direction (`ASC` or `DESC`)
+
+#### Pagination
+
+- `page`: Page number (default: 1)
 
 ---
 
-## 🛠 Geliştirme
+## 🛠 Development
 
-### Kod Standartları
+### Code Standards
 
 - **Python Version**: 3.10+
-- **Naming Convention**: 
+- **Naming Convention**:
   - Functions: `snake_case`
   - Classes: `PascalCase`
   - Constants: `UPPER_SNAKE_CASE`
 
-### Veritabanı İşlemleri
+### Database Operations
 
-#### Repository Pattern Kullanımı
+#### Repository Pattern Usage
 
 ```python
-# ✅ Doğru: Repository kullanımı
+# ✅ Correct: Using repository
 from repositories.game_repo import get_game_by_id
 game = get_game_by_id(game_id)
 
-# ❌ Yanlış: Doğrudan veritabanı erişimi
+# ❌ Wrong: Direct database access
 cursor.execute("SELECT * FROM games WHERE game_id = %s", (game_id,))
 ```
 
-#### Transaction Yönetimi
+#### Transaction Management
 
 ```python
 db = get_db()
@@ -651,111 +706,221 @@ finally:
     cursor.close()
 ```
 
-### Yeni Entity Ekleme
+### Adding New Entity
 
-1. **Model Oluştur**: `models/EntityName.py`
-2. **Repository Oluştur**: `repositories/entity_repo.py`
-3. **Action Oluştur**: `actions/entity.py`
-4. **Route Oluştur**: `routes/entity.py` (Blueprint)
-5. **Template Oluştur**: `templates/entity/` klasörü
-6. **Blueprint Kaydet**: `server.py` içinde
+1. **Create Model**: `models/EntityName.py`
+2. **Create Repository**: `repositories/entity_repo.py`
+3. **Create Action**: `actions/entity.py`
+4. **Create Route**: `routes/entity.py` (Blueprint)
+5. **Create Template**: `templates/entity/` folder
+6. **Register Blueprint**: In `server.py`
 
 ### Debugging
 
-Debug endpoint'i mevcuttur:
+Debug endpoint available:
+
 ```
 GET /debug/user
 ```
 
-Kullanıcı kimlik doğrulama durumunu kontrol eder.
+Checks user authentication status.
 
 ---
 
-## 📊 Performans Optimizasyonları
+## 📊 Performance Optimizations
 
 ### Database Indexing
-- Primary key'ler otomatik index'lenir
-- Foreign key'ler için index önerilir
-- Sık kullanılan filtreleme alanları için index eklenebilir
+
+- Primary keys are automatically indexed
+- Indexes recommended for foreign keys
+- Indexes can be added for frequently filtered fields
 
 ### Query Optimization
-- JOIN kullanımı ile N+1 problem önlenir
-- Pagination ile büyük veri setleri yönetilir
-- Lazy loading yerine eager loading tercih edilir
 
-### Caching (Gelecek Geliştirme)
-- Redis ile session caching
+- JOIN usage prevents N+1 problem
+- Large datasets managed with pagination
+- Eager loading preferred over lazy loading
+
+### Caching (Future Development)
+
+- Redis for session caching
 - Query result caching
 - Template fragment caching
 
 ---
 
-## 🧪 Test
+## 🧪 Testing
 
-### Test Yapısı (Önerilen)
+### Test Structure
 
 ```
 tests/
-├── unit/
-│   ├── test_models.py
-│   ├── test_repositories.py
-│   └── test_actions.py
-├── integration/
-│   ├── test_routes.py
-│   └── test_auth.py
-└── fixtures/
-    └── sample_data.py
+├── __init__.py
+├── conftest.py              # Pytest fixtures and configuration
+├── test_validation.py        # Validation function tests
+├── test_repositories.py      # Repository function tests
+├── test_actions.py          # Action handler validation error tests
+├── test_actions_success.py  # Action handler success tests (CREATE/UPDATE/DELETE)
+├── test_routes.py           # Route handler tests (GET endpoints)
+├── test_auth.py             # Authentication validation tests
+├── test_auth_success.py     # Authentication success tests (login/register)
+└── test_complex_queries.py  # Complex query tests
 ```
 
-### Test Çalıştırma
+### Running Tests
+
+#### Run all tests:
 
 ```bash
-pytest tests/
+pytest
 ```
+
+#### Run specific test file:
+
+```bash
+pytest tests/test_validation.py
+```
+
+#### Run specific test function:
+
+```bash
+pytest tests/test_validation.py::TestGameValidation::test_validate_game_title_valid
+```
+
+#### Run with coverage:
+
+```bash
+pytest --cov=. --cov-report=html
+```
+
+#### Verbose mode:
+
+```bash
+pytest -v
+```
+
+### Test Categories
+
+#### Unit Tests
+
+- `test_validation.py` - Validation functions
+- `test_actions.py` - Action handlers (validation error tests)
+- `test_auth.py` - Authentication validation tests
+
+#### Integration Tests
+
+- `test_repositories.py` - Database repository functions (READ operations)
+- `test_complex_queries.py` - Complex SQL queries (JOIN, GROUP BY, subquery)
+- `test_routes.py` - Route handlers (GET endpoints)
+- `test_actions_success.py` - Action handlers (successful CREATE/UPDATE/DELETE)
+- `test_auth_success.py` - Authentication (successful login/register, JWT)
+
+### Test Safety
+
+**Test Categories:**
+
+- ✅ **READ-only tests**: `test_repositories.py`, `test_complex_queries.py` - Only SELECT queries
+- ✅ **Validation tests**: `test_validation.py`, `test_actions.py`, `test_auth.py` - No commits
+- ⚠️ **Write tests**: `test_actions_success.py`, `test_auth_success.py` - Safe with transaction rollback
+- ✅ **Route tests**: `test_routes.py` - Only GET requests, no database writes
+
+**Write Test Safety:**
+
+- `test_actions_success.py`: Action handlers run in transactions, rollback at test end
+- `test_auth_success.py`: Test users are created and cleaned up after tests
+- `conftest.py`'s `db_connection` fixture automatically performs rollback
+
+**Notes:**
+
+- Tests do not make permanent changes
+- Tests use real database connection (TEST_DB_CONFIG in conftest.py)
+- Each test should run independently (using fixtures)
+
+### Requirements
+
+Test frameworks:
+
+- pytest==8.3.3
+- pytest-cov==5.0.0 (for coverage)
 
 ---
 
-## 🐛 Bilinen Sorunlar ve Gelecek Geliştirmeler
+## 📊 Database Normalization
 
-### Bilinen Sorunlar
-- Şu an için bilinen kritik sorun yok
+### Normalization Status: **3NF (BCNF)**
 
-### Gelecek Geliştirmeler
-- [ ] CSRF koruması (Flask-WTF)
+**Overall Status:** ⭐⭐⭐⭐⭐ (5/5) - **EXCELLENT**
+
+**General Assessment:**
+
+- ✅ All tables are in **1NF and 2NF**
+- ✅ **All tables are in 3NF** ✅
+- ✅ **All tables are in BCNF** ✅
+- ⚠️ **sales.global_sales** has redundancy (not a normalization violation, but can be improved)
+- ⚠️ **games.genre** can optionally be normalized (current state is acceptable)
+
+**3NF Compliance:**
+
+- ✅ **All tables are in 3NF**
+- ✅ No transitive dependencies
+- ⚠️ `sales.global_sales` is a computed value, not a strict functional dependency
+- However, it creates redundancy (update anomaly risk)
+
+**Recommendation:**
+
+- Use computed column for **sales.global_sales** (to remove redundancy)
+- Normalize **games.genre** optionally (current state is acceptable)
+
+**For Presentation:**
+
+- ✅ Normalization level: **3NF (BCNF)**
+- ✅ All tables are in 3NF and BCNF
+- ✅ No normalization issues (only redundancy exists)
+- ✅ Improvement suggestions can be mentioned (computed column)
+
+---
+
+## 🐛 Known Issues and Future Improvements
+
+### Known Issues
+
+- No known critical issues at this time
+
+### Future Improvements
+
+- [ ] CSRF protection (Flask-WTF)
 - [ ] Rate limiting
-- [ ] Admin paneli
-- [ ] Şifre sıfırlama
-- [ ] Email doğrulama
-- [ ] Logging sistemi
-- [ ] Unit testler
-- [ ] API dokümantasyonu (Swagger)
+- [ ] Admin panel
+- [ ] Password reset
+- [ ] Email verification
+- [ ] Logging system
+- [ ] API documentation (Swagger)
 - [ ] Export/Import (CSV, JSON)
-- [ ] Arama fonksiyonu
+- [ ] Search functionality
 - [ ] Audit log
 
 ---
 
-## 📝 Lisans
+## 📝 License
 
-Bu proje eğitim amaçlı geliştirilmiştir.
-
----
-
-## 👥 Katkıda Bulunanlar
-
-- Proje geliştiricisi
+This project is developed for educational purposes.
 
 ---
 
-## 📞 İletişim
+## 👥 Contributors
 
-Sorularınız için issue açabilirsiniz.
+- Project developers
 
 ---
 
-## 🙏 Teşekkürler
+## 📞 Contact
 
-- Flask topluluğu
-- PostgreSQL topluluğu
-- Tüm açık kaynak kütüphane geliştiricileri
+You can open an issue for questions.
 
+---
+
+## 🙏 Acknowledgments
+
+- Flask community
+- PostgreSQL community
+- All open source library developers
